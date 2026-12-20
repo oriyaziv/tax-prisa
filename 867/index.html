@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מערכת טפסי 867</title>
+<style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .version { background: #ff9800; color: white; padding: 8px 20px; border-radius: 20px; font-size: 16px; font-weight: bold; display: inline-block; margin-top: 10px; }
+        .content { padding: 30px; }
+        .form-section { background: #f8f9fa; border-radius: 10px; padding: 20px; margin-bottom: 20px; border-right: 4px solid #667eea; }
+        .form-section h2 { color: #2a5298; margin-bottom: 20px; font-size: 20px; display: flex; align-items: center; }
+        .form-section h2::before { content: "📄"; margin-left: 10px; }
+        .sub-form { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; border: 2px solid #e0e0e0; }
+        .sub-form-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+        .sub-form-title { font-weight: bold; color: #667eea; font-size: 16px; }
+        .remove-btn { background: #f44336; color: white; border: none; padding: 5px 15px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        .remove-btn:hover { background: #d32f2f; }
+        .input-group { margin-bottom: 15px; }
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #333; font-size: 14px; }
+        input[type="number"] { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; -moz-appearance: textfield; }
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"]:focus { outline: none; border-color: #667eea; }
+        .btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 15px 40px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 20px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4); }
+        .btn-add { background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); padding: 10px 20px; font-size: 16px; margin-top: 10px; }
+        .results { background: #e8f5e9; border-radius: 10px; padding: 25px; margin-top: 30px; display: none; border-right: 4px solid #4caf50; }
+        .results.show { display: block; }
+        .results h3 { color: #2e7d32; margin-bottom: 20px; font-size: 22px; }
+        .result-item { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .result-item strong { color: #1976d2; display: block; margin-bottom: 5px; font-size: 16px; }
+        .system-badge { display: inline-block; background: #ff9800; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-left: 8px; }
+        .info-box { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 15px; margin-bottom: 20px; font-size: 14px; }
+        .foreign-section { background: #e3f2fd; border: 2px solid #2196f3; border-radius: 8px; padding: 15px; margin-top: 15px; }
+        .foreign-section h4 { color: #1565c0; margin-bottom: 10px; font-size: 16px; }
+        .loss-box { background: #ffe8e8; border: 2px solid #ff6b6b; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .loss-box label { color: #c92a2a; }
+    
+body{background-color:#6a5acd;direction:rtl}
+.sim-banner{background:#ff9800;color:#fff;text-align:center;font-weight:bold;padding:6px 12px;font-size:13px}
+.header{padding:16px 30px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.header h1{font-size:24px;margin:0}
+.version{margin:0;padding:4px 14px;font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;padding:16px 24px 0}
+.steps button{width:100%;display:flex;gap:10px;align-items:center;text-align:right;border:2px solid #e0e0e0;background:#fff;color:#666;padding:8px 10px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:14px}
+.steps .n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f8f9fa;border:2px solid #e0e0e0;font-weight:bold;color:#666}
+.steps .t{display:grid;line-height:1.3;font-weight:bold}
+.steps .t small{font-weight:normal;font-size:12px;color:#888}
+.steps button[aria-current="step"]{border-color:#667eea;background:#f0f2ff;color:#2a5298}
+.steps button[aria-current="step"] .n{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-color:#667eea;color:#fff}
+.steps button.done .n{background:#e8f5e9;border-color:#4caf50;color:#2e7d32}
+.steps button:focus-visible,.nav button:focus-visible,input:focus-visible{outline:3px solid #ff9800;outline-offset:1px}
+.content{padding:18px 24px 22px}
+.info-box{padding:9px 14px;margin-bottom:14px;font-size:13px}
+.form-section{padding:16px;margin-bottom:14px}
+.form-section h2{margin-bottom:12px;font-size:18px}
+.sub-form{padding:12px 14px;margin-bottom:12px}
+.sub-form-header{margin-bottom:10px;padding-bottom:8px}
+/* two halves side by side */
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.half{border-radius:8px;padding:12px;min-width:0}
+.half h4{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.half h4 small{font-weight:normal;font-size:12px;color:#777}
+.half-main{background:#f8f9fa;border:2px solid #e0e0e0}
+.half-main h4{color:#667eea}
+.half-loss{background:#ffe8e8;border:2px solid #ff6b6b}
+.half-loss h4{color:#c92a2a}
+.half-foreign{background:#e3f2fd;border:2px solid #2196f3}
+.half-foreign h4{color:#1565c0}
+/* compact rate tables */
+table.rt{width:100%;border-collapse:collapse}
+table.rt th{font-size:12px;color:#666;font-weight:bold;text-align:center;padding:0 4px 4px}
+table.rt td{padding:3px 4px}
+table.rt td.r{font-weight:bold;color:#333;width:44px;white-space:nowrap;font-size:14px}
+table.rt input[type=number]{padding:8px 10px;font-size:15px;min-width:0}
+.fld{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px;margin-bottom:6px}
+.fld label{margin:0;font-size:13px}
+.fld input[type=number]{padding:8px 10px;font-size:15px}
+.half-loss .fld label{color:#c92a2a}
+.sep{border:none;border-top:1px dashed #ff9b9b;margin:8px 0}
+.hint{font-size:12px;color:#777;margin-top:6px}
+.row-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-add{width:auto;margin-top:0;padding:8px 16px;font-size:14px}
+.prev-loss{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#ffe8e8;border:2px solid #ff6b6b;border-radius:8px;padding:8px 12px}
+.prev-loss label{margin:0;color:#c92a2a;font-size:14px}
+.prev-loss input{width:160px!important;padding:7px 10px!important}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
+.nav .btn{width:auto;margin-top:0;padding:11px 26px;font-size:16px}
+.nav .btn-back{background:#fff;color:#667eea;border:2px solid #667eea}
+.nav .btn-back:hover{box-shadow:none}
+.err-box{background:#ffe8e8;border:2px solid #ff6b6b;color:#c92a2a;border-radius:8px;padding:12px;margin-bottom:12px;font-weight:bold}
+.results{margin-top:0;padding:18px}
+.recap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.recap div{background:#fff;border-radius:8px;padding:8px 12px;border-right:4px solid #667eea;font-size:12px;color:#555}
+.recap b{display:block;font-size:17px;color:#2a5298}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;align-items:start}
+.res-grid .result-item{margin:0}
+.result-item div{font-size:14px;padding:2px 0;border-bottom:1px dotted #eee}
+@media (max-width:720px){.halves{grid-template-columns:1fr}.recap{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.steps{padding:12px 12px 0;gap:6px}.steps .t small{display:none}.steps button{flex-direction:column;text-align:center;padding:6px 4px;gap:4px;font-size:12px}.content{padding:12px}.header h1{font-size:19px}.form-section{padding:10px}.sub-form{padding:10px}.fld{grid-template-columns:96px 1fr}}
+
+/* mobile-first compact grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.g2.one{grid-template-columns:1fr;margin-top:10px;max-width:260px}
+.colh{font-size:13px;font-weight:bold;color:#667eea;padding-bottom:2px;border-bottom:2px solid #e0e0e0}
+.colh.loss{color:#c92a2a;border-color:#ff6b6b}
+.colh.fh{color:#1565c0;border-color:#2196f3}
+label.cell{display:grid;gap:3px;margin:0;font-weight:normal;min-width:0}
+label.cell span{font-size:12px;font-weight:bold;color:#555}
+label.cell input,.g4 input{padding:9px 10px;font-size:16px;border-radius:7px;min-width:0}
+label.cell.lossc span{color:#c92a2a}
+label.cell.lossc input{border-color:#ffb3b3;background:#fff6f6}
+.g4{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px 8px;align-items:center}
+.g4 .colh{text-align:center}
+.g4 .rl{font-size:13px;font-weight:bold;color:#333;white-space:nowrap}
+.g4 .fx input{background:#f2f8fe;border-color:#bcdcf7}
+.g4 .na{display:block;text-align:center;color:#bbb}
+.gsep{grid-column:1/-1;border-top:1px dashed #ccc;margin:2px 0}
+.sub-form-title{font-size:15px}
+@media (max-width:640px){
+ body{padding:0}
+ .container{border-radius:0;min-height:100vh}
+ .sim-banner{font-size:11px}
+ .header{padding:10px 12px}.header h1{font-size:17px}
+ .steps{grid-template-columns:repeat(4,1fr);padding:10px 10px 0}
+ .steps button{padding:5px 2px;font-size:11px}.steps .n{width:24px;height:24px;font-size:12px}
+ .content{padding:10px 10px 90px}
+ .info-box{font-size:12px;padding:7px 10px;margin-bottom:10px}
+ .form-section{padding:8px;border-right-width:3px;margin-bottom:8px}
+ .form-section h2{font-size:16px;margin-bottom:8px}
+ .sub-form{padding:8px;margin-bottom:8px}
+ .sub-form-header{margin-bottom:8px;padding-bottom:6px}
+ label.cell input,.g4 input{padding:8px;font-size:16px}
+ .g4{gap:5px 5px}.g4 .rl{font-size:12px}.g4 .colh{font-size:11px}
+ .prev-loss{width:100%;justify-content:space-between;padding:6px 10px}
+ .prev-loss input{width:130px!important}
+ .btn-add{width:100%}
+ .nav{position:fixed;inset:auto 0 0 0;background:#fff;box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));margin:0;z-index:5}
+ .nav .btn{padding:11px 16px;font-size:15px;flex:1}
+ .nav span:empty{display:none}
+ .recap{grid-template-columns:1fr 1fr}
+}
+
+/* results */
+.results h3{margin-bottom:10px}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.jp{text-decoration:none;font-size:13px;font-weight:bold;padding:5px 12px;border-radius:20px;background:#fff;border:2px solid #ff9800;color:#e65100}
+.recap div{padding:6px 10px}
+.recap b{font-size:15px}
+.rc{padding:0;overflow:hidden;scroll-margin-top:10px}
+.rh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#f0f2ff;border-bottom:2px solid #e0e0e0}
+.rh strong{display:inline;margin:0;font-size:15px;color:#1976d2}
+.rh .system-badge{margin:0}
+.rh .ct{margin-inline-start:auto;font-size:12px;color:#777;white-space:nowrap}
+.rh strong{white-space:nowrap}
+.rc-f6 .rh{background:#e3f2fd}
+.rc-f6 .rh strong{color:#1565c0}
+.rws{padding:4px 12px 8px}
+.rc .rw{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eee;font-size:14px}
+.rc .rw:last-child{border-bottom:none}
+.cd{min-width:42px;text-align:center;font-weight:bold;font-size:13px;color:#2a5298;background:#f0f2ff;border:1px solid #c9d0f5;border-radius:6px;padding:3px 6px;font-variant-numeric:tabular-nums}
+.rc-f6 .cd{background:#e3f2fd;border-color:#9fcdf3;color:#1565c0}
+.lb{color:#333;min-width:0}
+.am{font:inherit;font-weight:bold;font-size:15px;color:#2e7d32;background:#e8f5e9;border:1px solid #b9dfbb;border-radius:6px;padding:4px 10px;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+.am:focus-visible,.jp:focus-visible{outline:3px solid #ff9800;outline-offset:1px}
+@media (max-width:640px){.results{padding:10px;border-right-width:3px}.recap{gap:6px;margin-bottom:10px}.recap div{font-size:11px}.res-grid{gap:10px}}
+
+.order{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#fff;border:2px solid #e0e0e0;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+.order-t{font-weight:bold;color:#c92a2a}
+.order label{display:flex;align-items:center;gap:6px;margin:0;font-weight:normal;color:#333;cursor:pointer}
+.order input{accent-color:#667eea;width:18px;height:18px}
+.order label:has(input:checked){font-weight:bold;color:#2a5298}
+.order-n{width:100%;font-size:12px;color:#666}
+.ordnote{font-size:13px;color:#2a5298;font-weight:bold;margin-bottom:12px}
+@media (max-width:640px){.order{padding:6px 10px;font-size:13px;gap:4px 10px}.order-t{width:100%}}
+</style>
+</head>
+<body>
+<div class="container" dir="rtl" lang="he">
+  <div class="header"><h1>🧮 מערכת חישוב טפסי 867</h1><div class="version">גרסה 3.2</div></div>
+  <nav aria-label="שלבי החישוב"><ol class="steps">
+    <li><button type="button" data-go="1"><span class="n">1</span><span class="t">867 א+ב<small>רווחים, הפסדים ומחזור</small></span></button></li>
+    <li><button type="button" data-go="2"><span class="n">2</span><span class="t">867 ג<small>דיבידנד, ריבית וחו"ל</small></span></button></li>
+    <li><button type="button" data-go="3"><span class="n">3</span><span class="t">867<small>ריבית מפקדונות</small></span></button></li>
+    <li><button type="button" data-go="4"><span class="n">4</span><span class="t">תוצאה<small>קודים ושדות לדוח</small></span></button></li>
+  </ol></nav>
+  <div class="content">
+    <section data-step="1">
+      <div class="info-box"><strong>💡</strong> העתק מכל טופס 867 א+ב: רווחים מימין, הפסד, מחזור ומס משמאל.</div>
+      <div class="form-section">
+        <h2>טופס 867 א+ב</h2>
+        <div id="forms867ab"></div>
+        <div class="order" role="radiogroup" aria-label="סדר קיזוז הפסד השנה">
+          <span class="order-t">הפסד השנה מקוזז קודם מול:</span>
+          <label><input type="radio" name="lossOrder" id="ordC" value="c" checked> 867 ג (דיבידנד וריבית)</label>
+          <label><input type="radio" name="lossOrder" id="ordG" value="g"> רווח הון (867 א+ב)</label>
+          <span class="order-n">(לפי בחירת הנישום בנספח רווח הון)</span>
+        </div>
+        <div class="row-actions">
+          <div class="prev-loss"><label for="lossPrevYear">הפסד מועבר משנה קודמת</label><input type="number" inputmode="decimal" id="lossPrevYear" placeholder="0"></div>
+          <button type="button" class="btn btn-add" onclick="addForm867ab()">➕ הוסף טופס 867 א+ב</button>
+        </div>
+      </div>
+      <div class="nav"><span></span><button type="button" class="btn" data-go="2">הבא: 867 ג ←</button></div>
+    </section>
+    <section data-step="2" hidden>
+      <div class="info-box"><strong>💡</strong> בכל שורה: הסכום בטופס, כמה ממנו מחו"ל, וכמה מס שולם בחו"ל.</div>
+      <div class="form-section">
+        <h2>טופס 867 ג</h2>
+        <div id="forms867c"></div>
+        <div class="row-actions"><span></span><button type="button" class="btn btn-add" onclick="addForm867c()">➕ הוסף טופס 867 ג</button></div>
+      </div>
+      <div class="nav"><button type="button" class="btn btn-back" data-go="1">→ חזרה</button><button type="button" class="btn" data-go="3">הבא: 867 פקדונות ←</button></div>
+    </section>
+    <section data-step="3" hidden>
+      <div class="info-box"><strong>💡</strong> העתק את נתוני הריבית מפקדונות מטופס 867.</div>
+      <div class="form-section">
+        <h2>טופס 867 - ריבית מפקדונות</h2>
+        <div class="g2">
+          <label class="cell"><span>ריבית 15%</span><input type="number" inputmode="decimal" id="deposit15" placeholder="0"></label>
+          <label class="cell"><span>ריבית 20%</span><input type="number" inputmode="decimal" id="deposit20" placeholder="0"></label>
+          <label class="cell"><span>ריבית 25%</span><input type="number" inputmode="decimal" id="deposit25" placeholder="0"></label>
+          <label class="cell"><span>ניכוי במקור</span><input type="number" inputmode="decimal" id="taxWithheld" placeholder="0"></label>
+        </div>
+      </div>
+      <div class="nav"><button type="button" class="btn btn-back" data-go="2">→ חזרה</button><button type="button" class="btn" data-go="4">🧮 חשב והצג תוצאות</button></div>
+    </section>
+    <section data-step="4" hidden>
+      <div id="errBox" class="err-box" hidden></div>
+      <div class="results" id="results">
+        <h3>📊 תוצאות</h3>
+        <div class="jump" id="jump"></div>
+        <p class="ordnote" id="ordNote"></p>
+        <div class="recap" id="recap"></div>
+        <div id="resultsContent" class="res-grid"></div>
+      </div>
+      <div class="nav"><button type="button" class="btn btn-back" data-go="3">→ חזרה</button><span></span></div>
+    </section>
+  </div>
+</div>
+<script>
+
+var counter867ab=1,counter867c=1;
+function removeForm(id){var f=document.getElementById(id);if(f&&f.parentNode)f.parentNode.removeChild(f)}
+function getSum(s){var sum=0,els=document.querySelectorAll(s);for(var i=0;i<els.length;i++)sum+=parseFloat(els[i].value)||0;return sum}
+function getValue(id){var el=document.getElementById(id);return el?(parseFloat(el.value)||0):0}
+function calculate(){var forms=document.querySelectorAll('[id^="form867ab_"]');for(var i=0;i<forms.length;i++){var f=forms[i],p25=parseFloat(f.querySelector('.profit25').value)||0,p20=parseFloat(f.querySelector('.profit20').value)||0,p15=parseFloat(f.querySelector('.profit15').value)||0,sv=parseFloat(f.querySelector('.salesVolume').value)||0;if((p25+p20+p15)>0&&sv<(p25+p20+p15)){showErr('שגיאה: מחזור מכירות חייב להיות גדול או שווה לרווח (שלב 1).');return false}}
+var p25=getSum('.profit25'),p20=getSum('.profit20'),p15=getSum('.profit15'),sv=getSum('.salesVolume'),tw867ab=getSum('.taxWithheld867ab');
+var d25=getSum('.dividend25'),d20=getSum('.dividend20'),d15=getSum('.dividend15'),i25=getSum('.interest867c25'),i20=getSum('.interest867c20'),i15=getSum('.interest867c15'),tw867c=getSum('.taxWithheld867c');
+var fd25=getSum('.foreignDiv25'),fd25t=getSum('.foreignDiv25Tax');
+var fi25=getSum('.foreignInt25'),fi25t=getSum('.foreignInt25Tax'),fi20=getSum('.foreignInt20'),fi20t=getSum('.foreignInt20Tax'),fi15=getSum('.foreignInt15'),fi15t=getSum('.foreignInt15Tax');
+if(fd25>d25||fi25>i25||fi20>i20||fi15>i15){showErr('שגיאה: הכנסות חו"ל לא יכולות להיות גבוהות מהכנסות ב-867ג (שלב 2).');return false}
+var fd25P=0,fi25P=0,fi20P=0,fi15P=0;
+if(fd25>0&&fd25t>0&&Math.abs((fd25t/fd25)-0.25)<0.01)fd25P=fd25;
+if(fi25>0&&fi25t>0&&Math.abs((fi25t/fi25)-0.25)<0.01)fi25P=fi25;
+if(fi20>0&&fi20t>0&&Math.abs((fi20t/fi20)-0.20)<0.01)fi20P=fi20;
+if(fi15>0&&fi15t>0&&Math.abs((fi15t/fi15)-0.15)<0.01)fi15P=fi15;
+var tfi=fd25+fi25+fi20+fi15,lcy=getSum('.lossOffsetable'),lpy=getValue('lossPrevYear');
+var dp25=getValue('deposit25'),dp20=getValue('deposit20'),dp15=getValue('deposit15'),tw=getValue('taxWithheld');
+// סדר קיזוז הפסד השנה: 'c' = קודם מול 867 ג (ברירת מחדל), 'g' = קודם מול רווח הון. הפסד השנה מקוזז במלואו, גם מול הכנסה מחו"ל עם מגן מס.
+var ord=(document.querySelector('input[name="lossOrder"]:checked')||{}).value||'c';
+// 1) הפסד משנה קודמת: תמיד ראשון, ורק מול רווח הון (25% → 20% → 15%)
+var opy25=Math.min(lpy,p25);lpy-=opy25;var opy20=Math.min(lpy,p20);lpy-=opy20;var opy15=Math.min(lpy,p15);lpy-=opy15;
+// 2) הפסד השנה מקוזז במלואו (לא מועבר לשנה הבאה כל עוד יש מול מה לקזז). קודם מול הכנסה מהארץ, לפי הבחירה:
+//    כל 867 ג ואז כל רווח ההון, או להפך (בכל צד 25% → 20% → 15%, דיבידנד לפני ריבית).
+//    הכנסה מחו"ל ששולם עליה מס בחו"ל מקוזזת אחרונה, רק אם נשאר הפסד, ובה קודם זו ששולם עליה פחות מס.
+function F(amt,tax){return {amt:amt,tax:amt>0?tax:0,used:0,taxed:amt>0&&tax>0}}
+var fD25=F(fd25,fd25t),fI25=F(fi25,fi25t),fI20=F(fi20,fi20t),fI15=F(fi15,fi15t);
+function dom(total,f){return Math.max(0,total-(f&&f.taxed?f.amt:0))}
+var C867=[{r:25,k:'d',av:dom(d25,fD25)},{r:25,k:'i',av:dom(i25,fI25)},{r:20,k:'d',av:d20},{r:20,k:'i',av:dom(i20,fI20)},{r:15,k:'d',av:d15},{r:15,k:'i',av:dom(i15,fI15)}];
+C867.forEach(function(c){c.used=0});
+var G=[{r:25,av:p25-opy25,used:0},{r:20,av:p20-opy20,used:0},{r:15,av:p15-opy15,used:0}];
+function take(list){list.forEach(function(c){var u=Math.min(lcy,c.av);c.used+=u;lcy-=u})}
+if(ord==='c'){take(C867);take(G)}else{take(G);take(C867)}
+var FT=[fD25,fI25,fI20,fI15].filter(function(f){return f.taxed}).sort(function(a,b){return a.tax/a.amt-b.tax/b.amt});
+FT.forEach(function(f){var u=Math.min(lcy,f.amt);f.used=u;lcy-=u});
+var ocy25=G[0].used,ocy20=G[1].used,ocy15=G[2].used;
+function u867(r,k){return C867.filter(function(c){return c.r===r&&c.k===k})[0].used}
+// 3) מה שנשאר בשדות 1301 אחרי הקיזוז
+var fDiv25=d25-u867(25,'d')-fD25.used,fDiv20=d20-u867(20,'d'),fDiv15=d15-u867(15,'d');
+var fInt25=i25-u867(25,'i')-fI25.used,fInt20=i20-u867(20,'i')-fI20.used,fInt15=i15-u867(15,'i')-fI15.used;
+// 4) F6: מה שנשאר מחו"ל אחרי הקיזוז. הכנסה מחו"ל בלי מס בחו"ל מתקזזת כמו הכנסה מהארץ, ואז מה שנשאר ממנה הוא החלק שלא קוזז מהשורה.
+function rem(f,lineLeft){var k=f.taxed?f.amt-f.used:Math.min(f.amt,lineLeft);return [k,f.amt>0?Math.round(f.tax*k/f.amt):0]}
+var x;x=rem(fD25,fDiv25);fd25=x[0];fd25t=x[1];
+x=rem(fI25,fInt25);fi25=x[0];fi25t=x[1];x=rem(fI20,fInt20);fi20=x[0];fi20t=x[1];x=rem(fI15,fInt15);fi15=x[0];fi15t=x[1];
+tfi=fd25+fi25+fi20+fi15;
+// לפי נספח ד (טופס 1324): ההכנסה מחו"ל "צורפה להכנסות" בשדות 1301 (141, 157, 067, 060), ולכן נשארת בהם וגם מדווחת ב-F6. הסכומים הם לאחר קיזוזים.
+var tlcf=lcy+lpy,fc=forms.length,h='';
+if(p25>0||p20>0||p15>0||sv>0){h+='<div class="result-item"><strong><span class="system-badge">IHON</span>טופס 867 א+ב</strong>';
+if(p15>0)h+='<div>קוד 12 (רווח 15%): ₪'+p15.toLocaleString('he-IL')+'</div>';
+if(p20>0)h+='<div>קוד 10 (רווח 20%): ₪'+p20.toLocaleString('he-IL')+'</div>';
+if(p25>0)h+='<div>קוד 13 (רווח 25%): ₪'+p25.toLocaleString('he-IL')+'</div>';
+if(ocy15>0)h+='<div>קוד 32 (הפסד משנה זו שקוזז 15%): ₪'+ocy15.toLocaleString('he-IL')+'</div>';
+if(opy15>0)h+='<div>קוד 62 (הפסד מועבר שקוזז 15%): ₪'+opy15.toLocaleString('he-IL')+'</div>';
+if(ocy20>0)h+='<div>קוד 30 (הפסד משנה זו שקוזז 20%): ₪'+ocy20.toLocaleString('he-IL')+'</div>';
+if(opy20>0)h+='<div>קוד 60 (הפסד מועבר שקוזז 20%): ₪'+opy20.toLocaleString('he-IL')+'</div>';
+if(ocy25>0)h+='<div>קוד 33 (הפסד משנה זו שקוזז 25%): ₪'+ocy25.toLocaleString('he-IL')+'</div>';
+if(opy25>0)h+='<div>קוד 63 (הפסד מועבר שקוזז 25%): ₪'+opy25.toLocaleString('he-IL')+'</div>';
+if(sv>0)h+='<div>קוד 56 (מחזור מכירות): ₪'+sv.toLocaleString('he-IL')+'</div>';h+='</div>'}
+h+='<div class="result-item"><strong><span class="system-badge">ISUM</span>שאילתת ISUM</strong>';
+if(sv>0)h+='<div>שדה 256 (מחזור מכירות): ₪'+sv.toLocaleString('he-IL')+'</div>';
+if(fc>0&&(p25>0||p20>0||p15>0))h+='<div>שדה 054 (מספר נספחים): '+fc+'</div>';
+var twc=tw867ab+tw867c;
+if(twc>0)h+='<div>שדה 040 (ניכוי במקור): ₪'+twc.toLocaleString('he-IL')+'</div>';
+if(tw>0)h+='<div>שדה 043 (ניכוי במקור מפקדונות): ₪'+tw.toLocaleString('he-IL')+'</div>';
+if(tfi>0)h+='<div>שדה 290 (סך הכנסות מחו"ל): ₪'+tfi.toLocaleString('he-IL')+'</div>';
+if(fDiv15>0)h+='<div>שדה 060 (דיבידנד 15%): ₪'+fDiv15.toLocaleString('he-IL')+'</div>';
+if(fDiv20>0)h+='<div>שדה 173 (דיבידנד 20%): ₪'+fDiv20.toLocaleString('he-IL')+'</div>';
+if(fDiv25>0)h+='<div>שדה 141 (דיבידנד 25%): ₪'+fDiv25.toLocaleString('he-IL')+'</div>';
+if(fInt15>0)h+='<div>שדה 060 (ריבית 15%): ₪'+fInt15.toLocaleString('he-IL')+'</div>';
+if(fInt20>0)h+='<div>שדה 067 (ריבית 20%): ₪'+fInt20.toLocaleString('he-IL')+'</div>';
+if(fInt25>0)h+='<div>שדה 157 (ריבית 25%): ₪'+fInt25.toLocaleString('he-IL')+'</div>';
+if(dp15>0)h+='<div>שדה 078 (פיקדון 15%): ₪'+dp15.toLocaleString('he-IL')+'</div>';
+if(dp20>0)h+='<div>שדה 126 (פיקדון 20%): ₪'+dp20.toLocaleString('he-IL')+'</div>';
+if(dp25>0)h+='<div>שדה 142 (פיקדון 25%): ₪'+dp25.toLocaleString('he-IL')+'</div>';
+if(tlcf>0)h+='<div>שדה 166 (הפסד להעברה): ₪'+tlcf.toLocaleString('he-IL')+'</div>';h+='</div>';
+if(tfi>0){h+='<div class="result-item"><strong><span class="system-badge">נספח חו"ל</span>הכנסות מחו"ל</strong>';
+if(fd25>0){h+='<div>שדה 462 (דיבידנד חו"ל 25%): ₪'+fd25.toLocaleString('he-IL')+'</div>';if(fd25t>0)h+='<div>שדה 431 (מס ששולם בחו"ל): ₪'+fd25t.toLocaleString('he-IL')+'</div>'}
+if(fi15>0){h+='<div>שדה 460 (ריבית חו"ל 15%): ₪'+fi15.toLocaleString('he-IL')+'</div>';if(fi15t>0)h+='<div>שדה 412 (מס ששולם בחו"ל): ₪'+fi15t.toLocaleString('he-IL')+'</div>'}
+if(fi20>0){h+='<div>שדה 451 (ריבית חו"ל 20%): ₪'+fi20.toLocaleString('he-IL')+'</div>';if(fi20t>0)h+='<div>שדה 428 (מס ששולם בחו"ל): ₪'+fi20t.toLocaleString('he-IL')+'</div>'}
+if(fi25>0){h+='<div>שדה 457 (ריבית חו"ל 25%): ₪'+fi25.toLocaleString('he-IL')+'</div>';if(fi25t>0)h+='<div>שדה 417 (מס ששולם בחו"ל): ₪'+fi25t.toLocaleString('he-IL')+'</div>'}
+h+='</div>'}
+document.getElementById('resultsContent').innerHTML=h;document.getElementById('results').classList.add('show');return true}
+    
+var R=['15','20','25'];
+function num(cls,lbl){return '<input type="number" class="'+cls+'" placeholder="0" aria-label="'+lbl+'">'}
+function head(t,id,n){return '<div class="sub-form-header"><span class="sub-form-title">'+t+' מספר '+n+'</span>'+(n>1?'<button type="button" class="remove-btn" onclick="removeForm(\''+id+'\')">🗑️ הסר</button>':'')+'</div>'}
+function cell(cls,lbl,extra){return '<label class="cell'+(extra?' '+extra:'')+'"><span>'+lbl+'</span><input type="number" inputmode="decimal" class="'+cls+'" placeholder="0"></label>'}
+function tplAB(n){var id='form867ab_'+n;
+ return '<div class="sub-form" id="'+id+'">'+head('טופס 867 א+ב',id,n)
+ +'<div class="g2"><div class="colh">רווחים</div><div class="colh loss">הפסד, מחזור ומס</div>'
+ +cell('profit15','רווח 15%')+cell('lossOffsetable','הפסדים ברי קיזוז','lossc')
+ +cell('profit20','רווח 20%')+cell('salesVolume','מחזור מכירות')
+ +cell('profit25','רווח 25%')+cell('taxWithheld867ab','ניכוי במקור')
+ +'</div></div>'}
+function nc(cls,lbl){return '<input type="number" inputmode="decimal" class="'+cls+'" placeholder="0" aria-label="'+lbl+'">'}
+function tplC(n){var id='form867c_'+n,na='<span class="na">—</span>';
+ function rows(kind,heb,fcls){return R.map(function(r){var f=fcls(r);
+  return '<div class="rl">'+heb+' '+r+'%</div><div>'+nc(kind+r,heb+' '+r+'%')+'</div>'
+  +(f?'<div class="fx">'+nc(f,heb+' חו"ל '+r+'%')+'</div><div class="fx">'+nc(f+'Tax','מס חו"ל '+heb+' '+r+'%')+'</div>':'<div class="fx">'+na+'</div><div class="fx">'+na+'</div>')}).join('')}
+ return '<div class="sub-form" id="'+id+'">'+head('טופס 867 ג',id,n)
+ +'<div class="g4"><div></div><div class="colh">סכום</div><div class="colh fh">🌍 מתוכו חו"ל</div><div class="colh fh">מס חו"ל</div>'
+ +rows('dividend','דיבידנד',function(r){return r==='25'?'foreignDiv25':''})
+ +'<div class="gsep"></div>'
+ +rows('interest867c','ריבית',function(r){return 'foreignInt'+r})
+ +'</div><div class="g2 one">'+cell('taxWithheld867c','ניכוי במקור (ישראל)')+'</div></div>'}
+function addForm867ab(){counter867ab++;document.getElementById('forms867ab').insertAdjacentHTML('beforeend',tplAB(counter867ab))}
+function addForm867c(){counter867c++;document.getElementById('forms867c').insertAdjacentHTML('beforeend',tplC(counter867c))}
+document.getElementById('forms867ab').innerHTML=tplAB(1);
+document.getElementById('forms867c').innerHTML=tplC(1);
+
+function showErr(m){var e=document.getElementById('errBox');e.textContent=m;e.hidden=false;document.getElementById('results').classList.remove('show')}
+function recap(){var f=function(v){return '₪'+v.toLocaleString('he-IL')};
+ var r=[['רווחים 867 א+ב',getSum('.profit15')+getSum('.profit20')+getSum('.profit25')],['הפסדים (שנה + מועבר)',getSum('.lossOffsetable')+getValue('lossPrevYear')],['דיבידנד וריבית 867 ג',getSum('.dividend15')+getSum('.dividend20')+getSum('.dividend25')+getSum('.interest867c15')+getSum('.interest867c20')+getSum('.interest867c25')],['ריבית פקדונות',getValue('deposit15')+getValue('deposit20')+getValue('deposit25')]];
+ document.getElementById('recap').innerHTML=r.map(function(x){return '<div>'+x[0]+'<b>'+f(x[1])+'</b></div>'}).join('')}
+function go(n){document.querySelectorAll('section[data-step]').forEach(function(s){s.hidden=+s.dataset.step!==n});
+ document.querySelectorAll('.steps button').forEach(function(b){var k=+b.dataset.go;if(k===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('done',k<n)});
+ if(n===4){document.getElementById('errBox').hidden=true;if(calculate()){recap();prettify();document.getElementById('ordNote').textContent='סדר קיזוז הפסד השנה: קודם מול '+(document.getElementById('ordG').checked?'רווח הון, ואז 867 ג.':'867 ג, ואז רווח הון.')}}
+ window.scrollTo({top:0})}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+
+var CARD={IHON:{t:'טופס 867 א+ב',w:'מסך IHON',k:'ihon'},ISUM:{t:'שאילתת ISUM',w:'מסך ISUM',k:'isum'}};
+function prettify(){var box=document.getElementById('resultsContent'),items=box.querySelectorAll('.result-item'),jump=[];
+ items.forEach(function(it,i){var badge=it.querySelector('.system-badge'),b=badge?badge.textContent.trim():'';
+  var key=b==='IHON'?'ihon':b==='ISUM'?'isum':'f6',title=key==='ihon'?'טופס 867 א+ב':key==='isum'?'שאילתת ISUM':'הכנסות מחו"ל',where=key==='ihon'?'IHON':key==='isum'?'ISUM':'ISUM · F6';
+  it.id='card-'+key;it.className='result-item rc rc-'+key;
+  var rows=[].slice.call(it.querySelectorAll(':scope > div')).map(function(d){var m=d.textContent.match(/^(קוד|שדה)\s+(\d+)\s+\((.+)\):\s*(.+)$/);
+   if(!m)return '<div class="rw"><span class="lb">'+d.textContent+'</span></div>';
+   var raw=m[4].replace(/[₪,\s]/g,''),money=m[4].indexOf('₪')>=0;
+   return '<div class="rw"><span class="cd">'+m[2]+'</span><span class="lb">'+m[3]+'</span><span class="am">'+(money?'₪':'')+Number(raw).toLocaleString('he-IL')+'</span></div>'}).join('');
+  it.innerHTML='<div class="rh"><span class="system-badge">'+where+'</span><strong>'+title+'</strong><span class="ct">'+it.querySelectorAll(':scope > div').length+' שדות</span></div><div class="rws">'+rows+'</div>';
+  jump.push('<a href="#card-'+key+'" class="jp jp-'+key+'">'+(key==='f6'?'F6 חו"ל':key==='ihon'?'IHON':'ISUM')+'</a>')});
+ document.getElementById('jump').innerHTML=jump.join('')}
+document.addEventListener('click',function(e){var a=e.target.closest('.jp');if(!a)return;e.preventDefault();var c=document.querySelector(a.getAttribute('href'));if(c)c.scrollIntoView({behavior:'smooth',block:'start'})});
+go(1);
+</script>
+</body>
+</html>

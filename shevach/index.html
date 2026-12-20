@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>פריסת שבח v1.15</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+:root{--bg:#f4f2ee;--surface:#fff;--border:#ddd9d2;--border2:#c8c3ba;--accent:#2c5f8a;--alight:#e8f0f8;--green:#5a8c3e;--glight:#edf5e8;--red:#c0392b;--rlight:#fdecea;--orange:#e67e22;--olight:#fef5ec;--text:#1a1a1a;--t2:#666;--t3:#999;--r:6px;--sh:0 1px 4px rgba(0,0,0,.08);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);padding:20px 16px 60px;font-size:14px;}
+.hdr{max-width:920px;margin:0 auto 24px;display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--accent);padding-bottom:10px;}
+.hdr h1{font-size:22px;font-weight:900;color:var(--accent);}
+.hdr .ver{font-size:11px;color:var(--t3);font-family:'IBM Plex Mono',monospace;}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
+.fld{display:flex;flex-direction:column;gap:4px;}
+.fld label{font-size:11px;color:var(--t2);font-weight:600;}
+.fld input,.fld select{background:var(--surface);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-family:'Heebo',sans-serif;font-size:14px;padding:6px 10px;outline:none;transition:border-color .12s;}
+.fld input:focus,.fld select:focus{border-color:var(--accent);}
+.fld input[type=number]{-moz-appearance:textfield;}
+.fld input[type=number]::-webkit-outer-spin-button,.fld input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.fld.req label::after{content:' *';color:var(--red);}
+.fld input.missing{border-color:var(--red);background:var(--rlight);}
+.fld.w60 input{width:60px;}.fld.w90 select,.fld.w90 input{width:90px;}.fld.w100 input{width:100px;}.fld.w110 input{width:110px;}.fld.w130 input{width:130px;}.fld.w150 input{width:150px;}
+.fld.mn input{font-family:'IBM Plex Mono',monospace;direction:ltr;text-align:right;}
+.fr{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:10px;}
+.fr:last-child{margin-bottom:0;}
+.tgl-w{display:flex;flex-direction:column;gap:4px;}
+.tgl-w .lb{font-size:11px;color:var(--t2);font-weight:600;}
+.tgl{display:flex;border:1px solid var(--border2);border-radius:4px;overflow:hidden;}
+.tgl input[type=radio]{display:none;}
+.tgl label{padding:6px 11px;font-size:13px;cursor:pointer;background:var(--surface);color:var(--t2);transition:background .1s;white-space:nowrap;border-left:1px solid var(--border2);}
+.tgl label:last-of-type{border-left:none;}
+.tgl input[type=radio]:checked+label{background:var(--accent);color:#fff;font-weight:700;}
+.tgl input[type=radio]:disabled+label{opacity:.4;cursor:default;}
+.dc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
+.dh{background:var(--accent);padding:8px 14px;display:flex;align-items:center;gap:8px;}
+.dh-t{font-size:13px;font-weight:700;color:#fff;flex:1;}
+.hbtn{background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:3px;padding:2px 9px;cursor:pointer;font-size:11px;font-family:'Heebo',sans-serif;font-weight:600;white-space:nowrap;}
+.hbtn:hover{background:rgba(255,255,255,.35);}
+.hbtn.split{border:1px solid rgba(255,255,255,.6);}
+.xbtn{background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:3px;width:22px;height:22px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.xbtn:hover{background:rgba(255,255,255,.35);}
+.db{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+.pb{display:none;border-top:1px dashed var(--border2);margin-top:4px;padding-top:12px;}
+.pb.open{display:block;}
+.pyb{background:var(--alight);border:1px solid #c0d6ec;border-radius:4px;padding:10px 12px;margin-bottom:8px;}
+.pyb:last-child{margin-bottom:0;}
+.pyt{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px;margin-bottom:8px;}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.bt{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t2);}
+.addbtn{background:var(--surface);border:1px solid var(--accent);color:var(--accent);border-radius:4px;padding:7px 14px;font-family:'Heebo',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.addbtn:hover{background:var(--alight);}
+.calcbtn{background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:13px;font-family:'Heebo',sans-serif;font-size:16px;font-weight:800;cursor:pointer;}
+.calcbtn:hover{opacity:.88;}
+.err{background:var(--rlight);border:1px solid #f5b8b2;border-radius:4px;padding:8px 12px;font-size:13px;color:var(--red);display:none;margin-top:6px;}
+.warn{background:var(--olight);border:1px solid #f0a060;border-radius:4px;padding:7px 12px;font-size:12px;color:var(--orange);}
+.res{display:none;}.res.show{display:block;}
+.rh{font-size:13px;font-weight:700;color:var(--green);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--green);}
+.rdc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:12px;overflow:hidden;}
+.rdh{background:var(--accent);padding:7px 14px;font-size:13px;font-weight:700;color:#fff;}
+.os{padding:10px 14px;border-bottom:1px solid var(--border);}
+.os:last-child{border-bottom:none;}
+.ost{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;}
+.otbl{width:100%;border-collapse:collapse;}
+.otbl thead tr{border-bottom:2px solid var(--border2);}
+.otbl thead th{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:2px 8px 6px;text-align:right;}
+.otbl thead th.th-sum{text-align:left;direction:ltr;}
+.otbl thead th.th-date{text-align:left;direction:ltr;}
+.otbl tbody tr{border-bottom:1px solid #f0ede8;}
+.otbl tbody tr:last-child{border-bottom:none;}
+.otbl tbody td{padding:4px 8px;font-size:13px;vertical-align:baseline;}
+.td-kod{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;text-align:right;width:44px;}
+.badge{display:inline-block;background:var(--alight);border-radius:3px;padding:1px 6px;color:var(--accent);}
+.badge.g{background:var(--glight);color:var(--green);}
+.td-name{font-size:12px;color:var(--t2);}
+.td-sum{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--text);direction:ltr;text-align:left;}
+.td-sum.g{color:var(--green);}
+.td-date{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--t3);direction:ltr;text-align:left;}
+.sep-row td{padding:2px 0!important;border-bottom:1px dashed var(--border2)!important;}
+.meta-row{font-size:12px;color:var(--t2);padding:0 0 8px;border-bottom:1px dashed var(--border2);margin-bottom:8px;display:flex;gap:20px;flex-wrap:wrap;}
+.meta-row .mv{font-weight:700;color:var(--text);}
+.note{font-size:11px;color:var(--t2);background:var(--glight);border-radius:3px;padding:4px 8px;margin-top:6px;}
+.pdfbtn{float:left;margin-top:-6px;background:var(--green);border:none;color:#fff;border-radius:var(--r);padding:5px 16px;font-family:'Heebo',sans-serif;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;cursor:pointer;white-space:nowrap;}
+.pdfbtn:hover{opacity:.88;}
+/* ===== PDF לבקרה ===== */
+#print-area{display:none;}
+@media print{
+  @page{size:A4;margin:10mm;}
+  body{background:#fff;padding:0;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body>*:not(#print-area){display:none!important;}
+  #print-area{display:block;}
+}
+.p-hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--accent);padding-bottom:6px;margin-bottom:12px;}
+.p-hdr h1{font-size:18px;font-weight:900;color:var(--accent);}
+.p-hdr .p-dt{font-size:11px;color:var(--t2);}
+.p-deal{border:1px solid var(--border2);border-radius:4px;margin-bottom:12px;background:#fff;}
+.p-dh{background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:5px 10px;}
+.p-sec{padding:8px 10px;border-bottom:1px dashed var(--border2);}
+.p-sec:last-child{border-bottom:none;}
+.p-st{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px;}
+.p-gap{height:12px;}
+.ptbl{border-collapse:collapse;font-size:12px;}
+.ptbl th,.ptbl td{border:1px solid var(--border);padding:3px 7px;text-align:center;white-space:nowrap;}
+.ptbl th{background:#f6f5f2;font-size:10px;font-weight:600;color:var(--t2);white-space:nowrap;}
+.ptbl td{font-weight:600;}
+.ptbl td.n{font-family:'IBM Plex Mono',monospace;direction:ltr;}
+.ptbl td.rl,.ptbl th.rl{text-align:right;background:#f6f5f2;font-size:10px;color:var(--t2);font-weight:600;}
+.p-yr{border:1px solid #c0d6ec;background:var(--alight);border-radius:3px;padding:4px 8px;margin-top:5px;break-inside:avoid;width:fit-content;max-width:100%;}
+.p-yt{font-weight:700;font-size:12px;margin-bottom:4px;}
+.p-ln{font-size:11px;margin-top:4px;}
+.p-ln b{font-family:'IBM Plex Mono',monospace;}
+.ctbl{border-collapse:collapse;font-size:11px;margin-top:4px;background:#fff;}
+.ctbl th,.ctbl td{border:1px solid var(--border);padding:1px 6px;text-align:right;}
+.ctbl th{background:#f6f5f2;font-size:10px;color:var(--t2);}
+.ctbl td.n{font-family:'IBM Plex Mono',monospace;direction:ltr;text-align:left;}
+.ctbl td.sb{font-weight:700;background:#fafaf8;vertical-align:middle;}
+.ctbl tr.pfirst td{border-top:2px solid var(--border2);}
+.p-yi{font-weight:400;font-size:11px;margin-right:14px;}
+.p-yi b{font-family:'IBM Plex Mono',monospace;}
+#print-area mark{background:#ffe94d;color:var(--text);font-weight:700;padding:0 4px;border-radius:2px;}
+#print-area mark.n{font-family:'IBM Plex Mono',monospace;}
+#print-area .cd{font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--accent);font-size:.92em;}
+#print-area th .cd{font-size:1em;}
+.p-page{break-after:page;}
+.p-page:last-child{break-after:auto;}
+.ctbl tr.tot td{font-weight:700;background:var(--glight);}
+.p-sign{display:flex;gap:40px;margin-top:40px;break-inside:avoid;font-size:13px;align-items:flex-end;}
+.p-sign span{display:inline-block;border-bottom:1px solid var(--text);width:150px;height:22px;margin-right:6px;vertical-align:bottom;}
+</style>
+</head>
+<body>
+<div class="hdr"><h1>פריסת שבח</h1><span class="ver">v1.15</span></div>
+<div class="wrap">
+  <div>
+    <div class="bar"><span class="bt">עסקאות</span><button class="addbtn" onclick="addDeal()">+ הוסף עסקה</button></div>
+    <div id="deals-con" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <div class="err" id="err"></div>
+  </div>
+  <button class="calcbtn" onclick="calculate()">הפק נתוני IHON / ISUM</button>
+  <div class="res" id="res">
+    <div class="rh"><button class="pdfbtn" onclick="printPDF()">📄 הפק PDF</button>תוצאות — נתונים למילוי</div>
+    <div id="res-con"></div>
+  </div>
+</div>
+<div id="print-area"></div>
+<script>
+const BR_P={
+  2016:[[62640,.10],[107040,.14],[166320,.21],[237600,.31],[469920,.34],[803520,.47],[Infinity,.50]],
+  2017:[[74640,.10],[107040,.14],[171840,.20],[238800,.31],[496920,.35],[640000,.47],[Infinity,.50]],
+  2018:[[74880,.10],[107400,.14],[172620,.20],[239520,.31],[498360,.35],[641880,.47],[Infinity,.50]],
+  2019:[[75720,.10],[108600,.14],[174360,.20],[242400,.31],[504360,.35],[649500,.47],[Infinity,.50]],
+  2020:[[75960,.10],[108960,.14],[174960,.20],[243120,.31],[505920,.35],[651600,.47],[Infinity,.50]],
+  2021:[[75480,.10],[108360,.14],[173880,.20],[241680,.31],[502920,.35],[647640,.47],[Infinity,.50]],
+  2022:[[77400,.10],[110880,.14],[178080,.20],[247440,.31],[514920,.35],[663240,.47],[Infinity,.50]],
+  2023:[[81480,.10],[116760,.14],[187440,.20],[260520,.31],[542160,.35],[698280,.47],[Infinity,.50]],
+  2024:[[84120,.10],[120720,.14],[193800,.20],[269280,.31],[560280,.35],[721560,.47],[Infinity,.50]],
+  2025:[[84120,.10],[120720,.14],[193800,.20],[269280,.31],[560280,.35],[721560,.47],[Infinity,.50]],
+  2026:[[84120,.10],[120720,.14],[228000,.20],[301200,.31],[560280,.35],[721560,.47],[Infinity,.50]], // ריווח מדרגות — חוק ההתייעלות 2026
+};
+function taxP(inc,yr){const t=BR_P[yr];if(!t||inc<=0)return 0;let tx=0,p=0;for(const[u,r]of t){if(inc<=p)break;tx+=(Math.min(inc,u)-p)*r;p=u;}return Math.round(tx);}
+const PART_LBL={mr:'ראלי עד תחילה',r20:'ראלי עד שינוי',r25:'ראלי לאחר שינוי',shb:'שבח מקרקעין'};
+// out (אופציונלי): מתמלא בפירוט החישוב ל-PDF — לא משנה את התוצאה
+function calcCredit60(base,mrY,r20Y,r25Y,shbY,masgil,yr,out){
+  // זיכוי גיל 60 = הפרש בין מדרגה בפועל לשיעור המוגבל, על כל שקל שבו המדרגה עוברת את המוגבל
+  // כלומר: עבור כל שקל שנופל מעל סף המוגבל — max(0, מדרגה - שיעור_מוגבל)
+  function creditLimited(cursor, amt, rate, segs){
+    const t=BR_P[yr]; if(!t||amt<=0) return 0;
+    let credit=0, prev=0;
+    for(const [upr,br] of t){
+      const start=Math.max(prev, cursor);
+      const end=Math.min(upr, cursor+amt);
+      if(end>start){
+        const c=br<rate?(end-start)*(rate-br):0;
+        credit+=c;
+        if(segs) segs.push({start,end,amt:end-start,br,rate,credit:c});
+      }
+      prev=upr;
+      if(prev>=cursor+amt) break;
+    }
+    return Math.round(credit);
+  }
+  if(masgil===25){
+    // שבח מקרקעין — מוגבל 25%
+    const segs=out?[]:null;
+    const tot=creditLimited(base, shbY, 0.25, segs);
+    if(out) out.parts=shbY>0?[{key:'shb',amt:shbY,rate:.25,credit:tot,segs}]:[];
+    return tot;
+  }
+  // מס מוגבל 50: שולי (מוגבל 31% מינימום = זיכוי על מה שמעל 31%), r20 (מוגבל 20%), r25 (מוגבל 25%)
+  function creditForOrder(order, rec){
+    let cursor=base, total=0;
+    for(const [amt,rate,key] of order){
+      if(amt<=0) continue;
+      const segs=rec?[]:null;
+      const c=creditLimited(cursor, amt, rate, segs);
+      if(rec) rec.push({key,amt,rate,credit:c,segs});
+      total+=c;
+      cursor+=amt;
+    }
+    return total;
+  }
+  const parts=[[mrY,0.31,'mr'],[r20Y,0.20,'r20'],[r25Y,0.25,'r25']];
+  const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+  const ord=p=>[parts[p[0]],parts[p[1]],parts[p[2]]];
+  let best=0, bestP=perms[0];
+  for(const p of perms){const v=creditForOrder(ord(p)); if(v>best){best=v;bestP=p;}}
+  if(out){const rec=[];creditForOrder(ord(bestP),rec);out.parts=rec;}
+  return best;
+}
+function yearFromDate(s){const d=s.replace(/\D/g,'');return d.length>=8?parseInt(d.slice(4,8)):null;}
+function dateCode(s){const d=s.replace(/\D/g,'');return d.length>=8?d.slice(0,2)+d.slice(2,4)+d.slice(4,8):d;}
+function f(n){return Math.round(Number(n)||0).toLocaleString('he-IL');}
+function el(id){return document.getElementById(id);}
+function fv(id){return parseFloat(el(id)?.value)||0;}
+
+let seq=0, dealIds=[];
+
+function addDeal(preset={}){
+  if(dealIds.length>=6){showErr('ניתן עד 6 עסקאות');return;}
+  clearErr();seq++;dealIds.push(seq);
+  const div=document.createElement('div');
+  div.className='dc';div.id=`d-${seq}`;
+  div.innerHTML=dealHTML(seq,preset);
+  el('deals-con').appendChild(div);
+  attachEnter(div);
+  // החל preset
+  if(preset.mg==='25') togMasgil(seq);
+  if(preset.tp) document.querySelector(`input[name="tp-${seq}"][value="${preset.tp}"]`).checked=true;
+  if(preset.ow) document.querySelector(`input[name="ow-${seq}"][value="${preset.ow}"]`).checked=true;
+}
+function attachEnter(el){el.querySelectorAll('input,select').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')calculate();}));}
+
+function dealHTML(id, pre={}){
+  return `<div class="dh">
+    <span class="dh-t">עסקה ${id}${pre.owLbl?' — '+pre.owLbl:''}</span>
+    ${pre.owLbl ? '' : '<button class="hbtn split" onclick="splitCouple('+id+')">⇌ פצל לזוג</button>'}
+    <button class="hbtn" onclick="clearDeal(${id})">נקה</button>
+    <button class="xbtn" onclick="rm(${id})">×</button>
+  </div>
+  <div class="db">
+    <div class="fr">
+      <div class="tgl-w"><span class="lb">שייכות</span><div class="tgl">
+        <input type="radio" name="ow-${id}" id="ow1-${id}" value="1" checked><label for="ow1-${id}">בן זוג רשום</label>
+        <input type="radio" name="ow-${id}" id="ow2-${id}" value="2"><label for="ow2-${id}">בן זוג</label>
+      </div></div>
+      <div class="tgl-w"><span class="lb">סוג נכס</span><div class="tgl">
+        <input type="radio" name="tp-${id}" id="apt-${id}" value="apt" checked><label for="apt-${id}">דירת מגורים</label>
+        <input type="radio" name="tp-${id}" id="lnd-${id}" value="land"><label for="lnd-${id}">קרקע/אחר</label>
+      </div></div>
+      <div class="tgl-w"><span class="lb">מס מוגבל</span><div class="tgl">
+        <input type="radio" name="mg-${id}" id="mg50-${id}" value="50" checked onchange="togMasgil(${id})"><label for="mg50-${id}">50</label>
+        <input type="radio" name="mg-${id}" id="mg25-${id}" value="25" onchange="togMasgil(${id})"><label for="mg25-${id}">25</label>
+      </div></div>
+      <div class="tgl-w"><span class="lb">פריסה</span><div class="tgl">
+        <input type="radio" name="pr-${id}" id="prn-${id}" value="no" checked onchange="togPr(${id})"><label for="prn-${id}">ללא</label>
+        <input type="radio" name="pr-${id}" id="pry-${id}" value="yes" onchange="togPr(${id})"><label for="pry-${id}">עם פריסה</label>
+      </div></div>
+    </div>
+    <div class="fr">
+      <div class="fld w130 req"><label>תאריך עסקה</label><input type="text" id="dt-${id}" value="${pre.dt||''}" placeholder="DD/MM/YYYY" maxlength="10" oninput="fmtD(this,${id})"></div>
+      <div class="fld w130 mn req"><label>שווי מכירה</label><input type="number" id="sl-${id}" value="${pre.sl||''}" placeholder="0" oninput="warnCheck(${id})"></div>
+      <div class="fld w130 mn" id="mrwrap-${id}"><label>ראלי עד תחילה <span style="font-weight:400;color:var(--t3)">(מס שולי)</span></label><input type="number" id="mr-${id}" value="${pre.mr||''}" placeholder="0" oninput="warnCheck(${id})"></div>
+      <div class="fld w110 mn" id="r20wrap-${id}"><label>ראלי עד שינוי <span style="font-weight:400;color:var(--t3)">(20%)</span></label><input type="number" id="r2-${id}" value="${pre.r2||''}" placeholder="0" oninput="warnCheck(${id})"></div>
+      <div class="fld w130 mn" id="r25wrap-${id}"><label>ראלי לאחר שינוי <span style="font-weight:400;color:var(--t3)">(25%)</span></label><input type="number" id="r25-${id}" value="${pre.r25||''}" placeholder="0" oninput="warnCheck(${id})"></div>
+      <div class="fld w150 mn" id="shbwrap-${id}" style="display:none"><label>שבח מקרקעין</label><input type="number" id="shb-${id}" value="${pre.shb||''}" placeholder="0" oninput="warnCheck(${id})"></div>
+      <div class="fld w130 mn" id="infwrap-${id}"><label>אינפלציוני חייב <span style="font-weight:400;color:var(--t3)">(10%)</span></label><input type="number" id="inf-${id}" value="${pre.inf||''}" placeholder="0"></div>
+      <div class="fld w110 mn"><label>מס נטו</label><input type="number" id="masnet-${id}" value="${pre.masnet||''}" placeholder="0"></div>
+    </div>
+    <div id="warn-${id}"></div>
+    <div class="pb" id="pb-${id}">
+      <div class="fr">
+        <div class="fld w60"><label>שנות פריסה</label>
+          <select id="pn-${id}" onchange="buildY(${id})"><option>2</option><option>3</option><option>4</option></select>
+        </div>
+        <div class="fld w90"><label>שנת מכירה</label>
+          <input type="text" id="psy-disp-${id}" placeholder="מהתאריך" readonly style="width:90px;background:#f8f8f8;color:var(--t2);">
+        </div>
+        <div class="fld w100 req"><label>שנת לידה</label>
+          <input type="number" id="by-${id}" placeholder="" min="1930" max="2010" oninput="buildY(${id})">
+        </div>
+      </div>
+      <div id="py-${id}"></div>
+    </div>
+  </div>`;
+}
+
+function splitCouple(id){
+  // קרא את כל הערכים הנוכחיים
+  const dt=el(`dt-${id}`)?.value||'';
+  const mg=document.querySelector(`input[name="mg-${id}"]:checked`)?.value||'50';
+  const tp=document.querySelector(`input[name="tp-${id}"]:checked`)?.value||'apt';
+  const is25=mg==='25';
+  const half=v=>v?String(Math.round(parseFloat(v)/2)):'';
+  const sl=half(el(`sl-${id}`)?.value);
+  const mr=is25?'':half(el(`mr-${id}`)?.value);
+  const r2=is25?'':half(el(`r2-${id}`)?.value);
+  const r25=is25?'':half(el(`r25-${id}`)?.value);
+  const shb=is25?half(el(`shb-${id}`)?.value):'';
+  const inf=is25?'':half(el(`inf-${id}`)?.value);
+  const masnet=half(el(`masnet-${id}`)?.value);
+
+  // מחק את העסקה הנוכחית
+  rm(id);
+
+  // הוסף שתי עסקאות חדשות: בן זוג רשום + בן זוג
+  const preset={dt,mg,tp,sl,mr,r2,r25,shb,inf,masnet};
+  addDeal({...preset, ow:'1', owLbl:'בן זוג רשום'});
+  addDeal({...preset, ow:'2', owLbl:'בן זוג'});
+}
+
+function togMasgil(id){
+  const is25=document.querySelector(`input[name="mg-${id}"]:checked`)?.value==='25';
+  el(`mrwrap-${id}`)&&(el(`mrwrap-${id}`).style.display=is25?'none':'');
+  el(`r20wrap-${id}`)&&(el(`r20wrap-${id}`).style.display=is25?'none':'');
+  el(`r25wrap-${id}`)&&(el(`r25wrap-${id}`).style.display=is25?'none':'');
+  el(`shbwrap-${id}`)&&(el(`shbwrap-${id}`).style.display=is25?'':'none');
+  el(`infwrap-${id}`)&&(el(`infwrap-${id}`).style.display=is25?'none':'');
+  const pry=el(`pry-${id}`);
+  if(pry){pry.disabled=is25;if(is25){el(`prn-${id}`).checked=true;el(`pb-${id}`).classList.remove('open');}}
+}
+function rm(id){el(`d-${id}`)?.remove();dealIds=dealIds.filter(x=>x!==id);clearErr();}
+function clearDeal(id){
+  el(`d-${id}`)?.querySelectorAll('input[type=number],input[type=text]:not([readonly])').forEach(i=>i.value='');
+  if(el(`warn-${id}`))el(`warn-${id}`).innerHTML='';
+  if(el(`py-${id}`))el(`py-${id}`).innerHTML='';
+}
+function togPr(id){
+  const open=document.querySelector(`input[name="pr-${id}"]:checked`)?.value==='yes';
+  el(`pb-${id}`).classList.toggle('open',open);
+  if(open)buildY(id);
+}
+function fmtD(inp,id){
+  let v=inp.value.replace(/\D/g,'');
+  if(v.length>=5)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4,8);
+  else if(v.length>=3)v=v.slice(0,2)+'/'+v.slice(2);
+  inp.value=v;
+  const yr=yearFromDate(v);
+  const disp=el(`psy-disp-${id}`);if(disp)disp.value=yr||'';
+  buildY(id);
+}
+function getSY(id){return yearFromDate(el(`dt-${id}`)?.value||'');}
+function warnCheck(id){
+  const sale=fv(`sl-${id}`);
+  const is25=document.querySelector(`input[name="mg-${id}"]:checked`)?.value==='25';
+  const gain=is25?fv(`shb-${id}`):(fv(`mr-${id}`)+fv(`r2-${id}`)+fv(`r25-${id}`));
+  const wb=el(`warn-${id}`);if(!wb)return;
+  wb.innerHTML=sale>0&&gain>sale?`<div class="warn">⚠ סכום הרווחים (${f(gain)}) גבוה משווי המכירה (${f(sale)})</div>`:'';
+}
+function buildY(id){
+  const num=parseInt(el(`pn-${id}`)?.value)||2;
+  const sy=getSY(id);const by=parseInt(el(`by-${id}`)?.value)||null;
+  if(!sy){el(`py-${id}`).innerHTML='';return;}
+  // שמירת ערכים שכבר הוזנו בבנייה מחדש
+  const keep={};el(`py-${id}`).querySelectorAll('input').forEach(i=>keep[i.id]=i.value);
+  let html='';
+  for(let i=1;i<num;i++){
+    const y=sy-i;if(y<2016||!BR_P[y])continue;
+    const over60=by?(y-by>=60):false;
+    html+=`<div class="pyb"><div class="pyt">שנת ${y}${over60?' — מעל גיל 60':''}</div>
+      <div class="fr">
+        <div class="fld w130 mn"><label>הכנסה חייבת</label><input type="number" id="inc-${id}-${y}" value="${keep[`inc-${id}-${y}`]||''}" placeholder="0"></div>
+        <div class="fld w150 mn"><label>נקודות זיכוי לפריסה</label><input type="number" id="pts-${id}-${y}" value="${keep[`pts-${id}-${y}`]||''}" placeholder="0"></div>
+      </div></div>`;
+  }
+  el(`py-${id}`).innerHTML=html;attachEnter(el(`py-${id}`));
+}
+
+function tR(k,n,s,d='',g=false){return `<tr><td class="td-kod"><span class="badge${g?' g':''}">${k}</span></td><td class="td-name">${n}</td><td class="td-sum${g?' g':''}">${s}</td><td class="td-date">${d}</td></tr>`;}
+function tRND(k,n,s,g=false){return `<tr><td class="td-kod"><span class="badge${g?' g':''}">${k}</span></td><td class="td-name">${n}</td><td class="td-sum${g?' g':''}" colspan="2">${s}</td></tr>`;}
+function sepR(){return `<tr class="sep-row"><td colspan="4"></td></tr>`;}
+function mkTbl(rows,hd=true){const d=hd?`<th class="th-date">תאריך</th>`:'';return `<table class="otbl"><thead><tr><th>קוד</th><th>שם</th><th class="th-sum">סכום</th>${d}</tr></thead><tbody>${rows}</tbody></table>`;}
+
+function calculate(noScroll){
+  clearErr();
+  const active=dealIds.filter(id=>el(`d-${id}`));
+  if(!active.length){showErr('יש להוסיף עסקה אחת לפחות');return false;}
+  for(const id of active){
+    if(!el(`dt-${id}`)?.value||!getSY(id)){el(`dt-${id}`).classList.add('missing');showErr(`עסקה ${id}: תאריך עסקה חובה`);return false;}
+    if(!fv(`sl-${id}`)){el(`sl-${id}`).classList.add('missing');showErr(`עסקה ${id}: שווי מכירה חובה`);return false;}
+    const hasPr=document.querySelector(`input[name="pr-${id}"]:checked`)?.value==='yes';
+    if(hasPr){
+      if(!el(`by-${id}`)?.value){el(`by-${id}`).classList.add('missing');showErr(`עסקה ${id}: שנת לידה חובה בפריסה`);return false;}
+    }
+  }
+
+  const rc=el('res-con');rc.innerHTML='';
+  let totN=0,nR=0,nZ=0,totalMasnet=0;
+  const cards=[];
+
+  for(const id of active){
+    const owner=document.querySelector(`input[name="ow-${id}"]:checked`)?.value||'1';
+    const owLbl=owner==='1'?'בן זוג רשום':'בן זוג';
+    const owCode=owner==='1'?2:3;
+    const nktype=document.querySelector(`input[name="tp-${id}"]:checked`)?.value||'apt';
+    const masgil=parseInt(document.querySelector(`input[name="mg-${id}"]:checked`)?.value)||50;
+    const is25=masgil===25;
+    const hasPr=document.querySelector(`input[name="pr-${id}"]:checked`)?.value==='yes';
+    const dtc=dateCode(el(`dt-${id}`)?.value||'');
+    const k70=nktype==='apt'?1:2;
+    const masnet=fv(`masnet-${id}`);totalMasnet+=masnet;
+    const sale=fv(`sl-${id}`);
+    const mr=is25?0:fv(`mr-${id}`);
+    const r20=is25?0:fv(`r2-${id}`);
+    const r25=is25?0:fv(`r25-${id}`);
+    const shb=is25?fv(`shb-${id}`):0;
+    const inf=is25?0:fv(`inf-${id}`);
+    totN++;if(owner==='1')nR++;else nZ++;
+
+    let mainRows=tR('15','מכירה',f(sale),dtc);
+    if(is25) mainRows+=tR('16','שבח מקרקעין',f(shb))+tR('17','אינפלציוני חייב',f(inf))+tR('18','מס מרבי',masgil)+tR('70','דירת מגורים',k70);
+    else mainRows+=tR('16','רווח ראלי',f(mr))+tR('17','אינפלציוני חייב',f(inf))+tR('18','מס מרבי',masgil)+tR('19','ראלי קובע',f(r20))+tR('69','ראלי לאחר שינוי',f(r25))+tR('70','דירת מגורים',k70);
+
+    let prisaRows='',notes='';
+    if(hasPr){
+      const num=parseInt(el(`pn-${id}`)?.value)||2;
+      const sy=getSY(id);
+      const by=parseInt(el(`by-${id}`)?.value);
+      const mrY=mr/num,r20Y=r20/num,r25Y=r25/num,shbY=shb/num;
+      for(let i=1;i<num;i++){
+        const y=sy-i;if(y<2016||!BR_P[y])continue;
+        const over60=(y-by)>=60;
+        const baseInc=fv(`inc-${id}-${y}`);
+        const pts=fv(`pts-${id}-${y}`);
+        const c60=over60?calcCredit60(baseInc,mrY,r20Y,r25Y,shbY,masgil,y):0;
+        const f98=pts+c60;
+        prisaRows+=sepR()+tR('97','הכנסה חייבת',f(baseInc),String(y),true)+tR('98','זיכוי פריסה',f(f98),String(y),true);
+        if(over60&&c60>0)notes+=`<div class="note">שנת ${y} — נקודות זיכוי ${f(pts)} + זיכוי גיל 60 ${f(c60)}</div>`;
+      }
+    }
+
+    const meta=`<div class="meta-row"><div>סוג עסקה: <span class="mv">50</span></div><div>פריסה: <span class="mv">${hasPr?1:0}</span></div><div>שייכות: <span class="mv">${owCode}</span></div></div>`;
+    cards.push({owLbl,hasPr,pnum:hasPr?el(`pn-${id}`)?.value:'',mainRows,prisaRows,meta,notes});
+  }
+
+  let nNum=1;
+  for(const c of cards){
+    const div=document.createElement('div');div.className='rdc';
+    div.innerHTML=`<div class="rdh">נספח ${nNum++} · ${c.owLbl}${c.hasPr?` · פריסה ${c.pnum} שנים`:''}</div><div class="os"><div class="ost">IHON</div>${c.meta}${mkTbl(c.mainRows+c.prisaRows,true)}${c.notes}</div>`;
+    rc.appendChild(div);
+  }
+
+  const totalSale=active.reduce((s,id)=>s+fv(`sl-${id}`),0);
+  const isum=tRND('054','סה"כ נספחים',totN,true)+(nR?tRND('254','נספחים בן זוג רשום',nR,true):'')+(nZ?tRND('354','נספחים בן זוג',nZ,true):'')+tRND('056','מחזור מכירות',f(totalSale),true)+(totalMasnet?tRND('041','מס נטו',f(totalMasnet),true):'');
+  const isumDiv=document.createElement('div');isumDiv.className='rdc';
+  isumDiv.innerHTML=`<div class="rdh">ISUM — כל העסקאות</div><div class="os"><div class="ost">ISUM</div>${mkTbl(isum,false)}</div>`;
+  rc.appendChild(isumDiv);
+
+  el('res').classList.add('show');
+  if(noScroll!==true) el('res').scrollIntoView({behavior:'smooth',block:'start'});
+  return true;
+}
+
+// ===== PDF לבקרה =====
+function pc(r){return Math.round(r*100)+'%';}
+function collectDeal(id){
+  const owner=document.querySelector(`input[name="ow-${id}"]:checked`)?.value||'1';
+  const nktype=document.querySelector(`input[name="tp-${id}"]:checked`)?.value||'apt';
+  const masgil=parseInt(document.querySelector(`input[name="mg-${id}"]:checked`)?.value)||50;
+  const is25=masgil===25;
+  const hasPr=document.querySelector(`input[name="pr-${id}"]:checked`)?.value==='yes';
+  const d={owLbl:owner==='1'?'בן זוג רשום':'בן זוג',owCode:owner==='1'?2:3,
+    nkLbl:nktype==='apt'?'דירת מגורים':'קרקע/אחר',k70:nktype==='apt'?1:2,masgil,is25,hasPr,
+    dt:el(`dt-${id}`)?.value||'',dtc:dateCode(el(`dt-${id}`)?.value||''),sale:fv(`sl-${id}`),masnet:fv(`masnet-${id}`),
+    mr:is25?0:fv(`mr-${id}`),r20:is25?0:fv(`r2-${id}`),r25:is25?0:fv(`r25-${id}`),
+    shb:is25?fv(`shb-${id}`):0,inf:is25?0:fv(`inf-${id}`),years:[]};
+  if(hasPr){
+    d.pnum=parseInt(el(`pn-${id}`)?.value)||2;
+    d.sy=getSY(id);d.by=parseInt(el(`by-${id}`)?.value);
+    const mrY=d.mr/d.pnum,r20Y=d.r20/d.pnum,r25Y=d.r25/d.pnum,shbY=d.shb/d.pnum;
+    for(let i=1;i<d.pnum;i++){
+      const y=d.sy-i;if(y<2016||!BR_P[y])continue;
+      const over60=(y-d.by)>=60;
+      const baseInc=fv(`inc-${id}-${y}`),pts=fv(`pts-${id}-${y}`),detail={};
+      const c60=over60?calcCredit60(baseInc,mrY,r20Y,r25Y,shbY,masgil,y,detail):0;
+      d.years.push({y,age:y-d.by,over60,baseInc,pts,c60,f98:pts+c60,detail});
+    }
+  }
+  return d;
+}
+// טבלה אופקית: כותרות בשורה, הסכומים מתחת
+function hTbl(cols,rows){
+  const hasRl=rows.some(r=>r.lbl);
+  return `<table class="ptbl"><thead><tr>${hasRl?'<th class="rl"></th>':''}${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`
+    +rows.map(r=>`<tr>${hasRl?`<td class="rl">${r.lbl||''}</td>`:''}${r.vals.map(v=>`<td class="${r.txt?'':'n'}">${v}</td>`).join('')}</tr>`).join('')+`</tbody></table>`;
+}
+function pdfDealHTML(d,i){
+  // שורה עליונה — פרטי העסקה
+  // (קוד) ליד הכותרת, (ערך לשידור) ליד הערך
+  const cd=c=>` <span class="cd">(${c})</span>`;
+  const dc=['סוג עסקה','שייכות','סוג נכס'+cd(70),'מס מוגבל'+cd(18),'תאריך עסקה'+cd(15),'שווי מכירה'+cd(15),'מס נטו'+cd('041'),'פריסה'];
+  const dv=['50',d.owLbl+cd(d.owCode),d.nkLbl+cd(d.k70),d.masgil,`${d.dt}<br>${cd(d.dtc)}`,f(d.sale),f(d.masnet),(d.hasPr?`${d.pnum} שנים`:'ללא')+cd(d.hasPr?1:0)];
+  if(d.hasPr){dc.push('שנת מכירה','שנת לידה');dv.push(d.sy,d.by);}
+  const details=hTbl(dc,[{vals:dv,txt:true}]);
+  // שורה שנייה — רווח ומס
+  const gc=d.is25?['שבח מקרקעין'+cd(16)]:['ראלי עד תחילה'+cd(16),'ראלי עד שינוי'+cd(19),'ראלי לאחר שינוי'+cd(69),'אינפלציוני חייב'+cd(17)];
+  const gv=d.is25?[d.shb]:[d.mr,d.r20,d.r25,d.inf];
+  const gRows=[{lbl:d.hasPr?'סכום':'',vals:gv.map(f)}];
+  if(d.hasPr) gRows.push({lbl:`לשנה (÷${d.pnum})`,vals:gv.map((v,k)=>(!d.is25&&k===3)?'—':f(v/d.pnum))});
+  const gains=hTbl(gc,gRows);
+  let h=`<div class="p-deal"><div class="p-dh">עסקה ${i+1} · ${d.owLbl}${d.hasPr?` · פריסה ${d.pnum} שנים`:''}</div>
+    <div class="p-sec"><div class="p-st">פרטי העסקה</div>${details}<div class="p-gap"></div><div class="p-st">רווח ומס</div>${gains}</div>`;
+  if(d.hasPr&&d.years.length) h+=`<div class="p-sec"><div class="p-st">חישוב נקודות זיכוי לפריסה וזיכוי גיל 60</div>${creditHTML(d)}</div>`;
+  return h+`</div>`;
+}
+function creditHTML(d){
+  let h='';
+  for(const y of d.years){
+    h+=`<div class="p-yr"><div class="p-yt"><mark>שנת ${y.y}</mark> · גיל ${y.age} · ${y.over60?'מעל גיל 60':'מתחת לגיל 60 — אין זיכוי גיל 60'}`
+      +`<span class="p-yi">הכנסה חייבת <span class="cd">(97)</span>: <b>${f(y.baseInc)}</b> · נקודות זיכוי לפריסה: <b>${f(y.pts)}</b></span></div>`;
+    if(y.over60){
+      const parts=y.detail.parts||[];
+      if(parts.length>1) h+=`<div class="p-ln">סדר הרכיבים מעל ההכנסה (הזיכוי הגבוה מבין 6 הסדרים): <b style="font-family:inherit">${parts.map(p=>PART_LBL[p.key]).join(' ← ')}</b></div>`;
+      if(parts.length){
+        let rows='';
+        for(const p of parts){
+          const rs=p.segs.length;
+          p.segs.forEach((s,k)=>{
+            rows+=`<tr${k===0?' class="pfirst"':''}>${k===0?`<td rowspan="${rs}">${PART_LBL[p.key]} <span style="color:var(--t2)">${f(p.amt)} · מוגבל ${pc(p.rate)}</span></td>`:''}`
+              +`<td class="n">${f(s.start)} – ${f(s.end)}</td><td class="n">${f(s.amt)}</td><td class="n">${pc(s.br)}</td>`
+              +`<td class="n">${s.br<s.rate?pc(s.rate-s.br):'—'}</td><td class="n">${f(s.credit)}</td>`
+              +`${k===0?`<td class="n sb" rowspan="${rs}">${f(p.credit)}</td>`:''}</tr>`;
+          });
+        }
+        rows+=`<tr class="tot"><td colspan="6">סה"כ זיכוי גיל 60</td><td class="n">${f(y.c60)}</td></tr>`;
+        h+=`<table class="ctbl"><thead><tr><th>רכיב</th><th>טווח הכנסה</th><th>סכום במדרגה</th><th>שיעור מדרגה</th><th>הפרש (מוגבל − מדרגה)</th><th>זיכוי</th><th>סה"כ רכיב</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else h+=`<div class="p-ln" style="color:var(--t2)">אין רווח לפריסה — זיכוי 0</div>`;
+    }
+    h+=`<div class="p-ln"><mark>זיכוי פריסה (98)</mark> = נקודות זיכוי <b>${f(y.pts)}</b> + זיכוי גיל 60 <b>${f(y.c60)}</b> = <mark class="n">${f(y.f98)}</mark></div></div>`;
+  }
+  return h;
+}
+function printPDF(){
+  if(!calculate(true)) return;
+  const deals=dealIds.filter(id=>el(`d-${id}`)).map(collectDeal);
+  const now=new Date();
+  const ds=now.toLocaleDateString('he-IL')+' '+now.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+  // כל עסקה בעמוד משלה: כותרת, העסקה ושורות חתימה
+  const hdr=`<div class="p-hdr"><h1>פריסת שבח — דוח בקרה</h1><span class="p-dt">הופק: ${ds} · v1.15${deals.length>1?' · עמוד %P מתוך '+deals.length:''}</span></div>`;
+  const sign=`<div class="p-sign"><div>מספר תיק:<span></span></div><div>שודר על-ידי:<span></span></div><div>תאריך:<span></span></div></div>`;
+  const pa=el('print-area');
+  pa.innerHTML=deals.map((d,i)=>`<div class="p-page">${hdr.replace('%P',i+1)}${pdfDealHTML(d,i)}${sign}</div>`).join('');
+  // שם הקובץ = כותרת המסמך בזמן ההדפסה: "שבח DD-MM-YYYY HH-MM"
+  const p2=n=>String(n).padStart(2,'0');
+  const t=document.title;
+  document.title=`שבח ${p2(now.getDate())}-${p2(now.getMonth()+1)}-${now.getFullYear()} ${p2(now.getHours())}-${p2(now.getMinutes())}`;
+  // מחזירים את הכותרת רק אחרי שחלון ההדפסה נסגר (בנייד ההדפסה אסינכרונית)
+  window.addEventListener('afterprint',()=>{document.title=t;},{once:true});
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{
+    fitPages();
+    setTimeout(()=>window.print(),50);
+  });
+}
+// מקטין עסקה שלא נכנסת בעמוד A4 אחד (שטח הדפסה 190×277 מ"מ)
+function fitPages(){
+  const pa=el('print-area'),mm=96/25.4,W=190*mm,H=277*mm*0.97;
+  pa.style.cssText=`display:block;position:absolute;top:0;left:-10000px;width:${W}px;`;
+  pa.querySelectorAll('.p-page').forEach(p=>{
+    p.style.zoom='';
+    // רוחב: הטבלה הרחבה ביותר בעמוד
+    const w=Math.max(W,...[...p.querySelectorAll('table')].map(t=>t.scrollWidth+40));
+    const z=Math.min(1,H/p.scrollHeight,W/w);
+    p.style.zoom=z<1?z.toFixed(3):'';
+  });
+  pa.style.cssText='';
+}
+
+function showErr(m){const e=el('err');e.textContent=m;e.style.display='block';}
+function clearErr(){el('err').style.display='none';document.querySelectorAll('.missing').forEach(i=>i.classList.remove('missing'));}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')calculate();});
+addDeal();
+</script>
+</body>
+</html>
