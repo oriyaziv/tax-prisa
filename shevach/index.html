@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>פריסת שבח v1.16</title>
+<title>פריסת שבח v1.17</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 :root{--bg:#f4f2ee;--surface:#fff;--border:#ddd9d2;--border2:#c8c3ba;--accent:#2c5f8a;--alight:#e8f0f8;--green:#5a8c3e;--glight:#edf5e8;--red:#c0392b;--rlight:#fdecea;--orange:#e67e22;--olight:#fef5ec;--text:#1a1a1a;--t2:#666;--t3:#999;--r:6px;--sh:0 1px 4px rgba(0,0,0,.08);}
@@ -136,7 +136,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);paddi
 </style>
 </head>
 <body>
-<div class="hdr"><h1>פריסת שבח</h1><span class="ver">v1.16</span></div>
+<div class="hdr"><h1>פריסת שבח</h1><span class="ver">v1.17</span></div>
 <div class="wrap">
   <div>
     <div class="bar"><span class="bt">עסקאות</span><button class="addbtn" onclick="addDeal()">+ הוסף עסקה</button></div>
@@ -216,7 +216,7 @@ function calcCredit60(base,mrY,r20Y,r25Y,shbY,masgil,yr,out){
 }
 
 // ===== חישוב מס השבח =====
-// מס על חלק השבח בשנה, לפני זיכויים: ראלי עד תחילה – מס שולי לפי המדרגות, לפחות 31%; ראלי עד שינוי – 20%; ראלי לאחר שינוי – 25%.
+// מס על חלק השבח בשנה, לפני זיכויים: ראלי עד תחילה (16) – מס שולי כהכנסה שלא מיגיעה אישית (מדרגה ראשונה 31%); מעל גיל 60 זיכוי גיל 60 מחזיר למס שולי רגיל; ראלי עד שינוי – 20%; ראלי לאחר שינוי – 25%.
 function taxShare(yr,base,mrY,r20Y,r25Y){
   let t=0;
   const tb=BR_P[yr]||BR_P[Math.max(...Object.keys(BR_P).map(Number))];
@@ -234,8 +234,9 @@ function dealTax(d){
       const g=Math.round(taxShare(y.y,y.baseInc,mrY,r20Y,r25Y));const t=Math.max(0,g-Math.round(y.f98));
       rows.push({lbl:`שנת ${y.y}${y.over60?' (מעל 60)':''}`,share,gross:g,cr:Math.round(y.f98),tax:t});total+=t;
     }
-    const g=Math.round(taxShare(d.sy,0,mrY,r20Y,r25Y));
-    rows.push({lbl:`שנת המכירה ${d.sy}`,share,gross:g,cr:0,tax:g,sale:true});total+=g;
+    const sY=d.saleY||{baseInc:0,c60:0,over60:false};
+    const g=Math.round(taxShare(d.sy,sY.baseInc,mrY,r20Y,r25Y));const t=Math.max(0,g-Math.round(sY.c60));
+    rows.push({lbl:`שנת המכירה ${d.sy}${sY.over60?' (מעל 60 – זיכוי גיל 60)':''}`,share,gross:g,cr:Math.round(sY.c60),tax:t,sale:true});total+=t;
   }else{
     const g=Math.round(taxShare(d.sy||2025,0,d.mr,d.r20,d.r25));
     rows.push({lbl:'רווח ריאלי (בלי פריסה)',share:d.mr+d.r20+d.r25,gross:g,cr:0,tax:g});total+=g;
@@ -248,11 +249,10 @@ function taxHTML(x){
   for(const w of x.rows) r+=`<tr><td>${w.lbl}</td><td class="n">${f(w.share)}</td><td class="n">${f(w.gross)}</td><td class="n">${w.cr?f(w.cr):'—'}</td><td class="n"><b>${f(w.tax)}</b></td></tr>`;
   r+=`<tr class="tot"><td colspan="4">סה"כ מס לפי החישוב</td><td class="n">${f(x.total)}</td></tr>`;
   r+=`<tr><td colspan="4">מס ששולם בפועל (מס נטו, 041)</td><td class="n">${f(x.paid)}</td></tr>`;
-  const lbl=x.refund>=0?'החזר עקב מס שבח':'חוב עקב מס שבח';
+  const lbl=x.refund>=0?'החזר משוער עקב עסקת השבח':'חוב משוער עקב עסקת השבח';
   r+=`<tr class="tot"><td colspan="4">${lbl}</td><td class="n">${f(Math.abs(x.refund))}</td></tr>`;
-  return `<table class="ttbl"><thead><tr><th>שנה / רכיב</th><th>חלק השבח</th><th>מס לפני זיכוי</th><th>זיכוי פריסה (98)</th><th>מס</th></tr></thead><tbody>${r}</tbody></table>`
-   +`<div class="note warnnote">זה ההחזר עקב מס השבח בלבד. ההחזר בפועל בשומה יכול להיות שונה בגלל הכנסות אחרות שאינן קשורות לעסקה.${x.paid?'':' לא הוזן "מס נטו" – לחישוב ההחזר יש להזין את המס ששולם בפועל.'}</div>`
-   +`<div class="note">שנת המכירה – לפי השיעורים המוגבלים (ראלי עד תחילה לפחות 31%), בלי הכנסות אחרות של אותה שנה.</div>`;
+  return `<table class="ttbl"><thead><tr><th>שנה / רכיב</th><th>חלק השבח</th><th>מס לפני זיכוי</th><th>זיכוי (98 / גיל 60)</th><th>מס</th></tr></thead><tbody>${r}</tbody></table>`
+   +(x.paid?'':`<div class="note warnnote">לא הוזן "מס ששולם בפועל" – לחישוב ההחזר יש להזין אותו.</div>`);
 }
 function yearFromDate(s){const d=s.replace(/\D/g,'');return d.length>=8?parseInt(d.slice(4,8)):null;}
 function dateCode(s){const d=s.replace(/\D/g,'');return d.length>=8?d.slice(0,2)+d.slice(2,4)+d.slice(4,8):d;}
@@ -409,6 +409,10 @@ function buildY(id){
         <div class="fld w150 mn"><label>נקודות זיכוי לפריסה</label><input type="number" id="pts-${id}-${y}" value="${keep[`pts-${id}-${y}`]||''}" placeholder="0"></div>
       </div></div>`;
   }
+  if(BR_P[sy]){const o60=by?(sy-by>=60):false;
+    html+=`<div class="pyb"><div class="pyt">שנת המכירה ${sy}${o60?' — מעל גיל 60':''}</div>
+      <div class="fr"><div class="fld w130 mn"><label>הכנסה חייבת <span style="font-weight:400;color:var(--t3)">(לא חובה)</span></label><input type="number" id="inc-${id}-${sy}" value="${keep[`inc-${id}-${sy}`]||''}" placeholder="0"></div>
+      <div style="font-size:11px;color:var(--t2);align-self:center">לחישוב המס בשנת המכירה בלבד – לא נרשם ב-IHON</div></div></div>`;}
   el(`py-${id}`).innerHTML=html;attachEnter(el(`py-${id}`));
 }
 
@@ -492,7 +496,7 @@ function calculate(noScroll){
   const isumDiv=document.createElement('div');isumDiv.className='rdc';
   isumDiv.innerHTML=`<div class="rdh">ISUM — כל העסקאות</div><div class="os"><div class="ost">ISUM</div>${mkTbl(isum,false)}</div>`;
   rc.appendChild(isumDiv);
-  if(cards.length>1){const sm=document.createElement('div');sm.className='rdc';sm.innerHTML=`<div class="rdh">סה"כ ${totRefund>=0?'החזר':'חוב'} עקב מס שבח – כל העסקאות</div><div class="os"><b style="font-family:'IBM Plex Mono',monospace;font-size:16px">${f(Math.abs(totRefund))} ₪</b><div class="note warnnote">ההחזר בפועל בשומה יכול להיות שונה בגלל הכנסות אחרות שאינן קשורות לעסקה.</div></div>`;rc.appendChild(sm);}
+  if(cards.length>1){const sm=document.createElement('div');sm.className='rdc';sm.innerHTML=`<div class="rdh">סה"כ ${totRefund>=0?'החזר':'חוב'} משוער עקב עסקאות השבח</div><div class="os"><b style="font-family:'IBM Plex Mono',monospace;font-size:16px">${f(Math.abs(totRefund))} ₪</b></div>`;rc.appendChild(sm);}
 
   el('res').classList.add('show');
   if(noScroll!==true) el('res').scrollIntoView({behavior:'smooth',block:'start'});
@@ -523,6 +527,8 @@ function collectDeal(id){
       const c60=over60?calcCredit60(baseInc,mrY,r20Y,r25Y,shbY,masgil,y,detail):0;
       d.years.push({y,age:y-d.by,over60,baseInc,pts,c60,f98:pts+c60,detail});
     }
+    if(BR_P[d.sy]){const b=fv(`inc-${id}-${d.sy}`),o60=(d.sy-d.by)>=60;
+      d.saleY={y:d.sy,age:d.sy-d.by,over60:o60,baseInc:b,c60:o60?calcCredit60(b,mrY,r20Y,r25Y,shbY,masgil,d.sy):0};}
   }
   return d;
 }
@@ -585,7 +591,7 @@ function printPDF(){
   const now=new Date();
   const ds=now.toLocaleDateString('he-IL')+' '+now.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
   // כל עסקה בעמוד משלה: כותרת, העסקה ושורות חתימה
-  const hdr=`<div class="p-hdr"><h1>פריסת שבח — דוח בקרה</h1><span class="p-dt">הופק: ${ds} · v1.16${deals.length>1?' · עמוד %P מתוך '+deals.length:''}</span></div>`;
+  const hdr=`<div class="p-hdr"><h1>פריסת שבח — דוח בקרה</h1><span class="p-dt">הופק: ${ds} · v1.17${deals.length>1?' · עמוד %P מתוך '+deals.length:''}</span></div>`;
   const sign=`<div class="p-sign"><div>מספר תיק:<span></span></div><div>שודר על-ידי:<span></span></div><div>תאריך:<span></span></div></div>`;
   const pa=el('print-area');
   pa.innerHTML=deals.map((d,i)=>`<div class="p-page">${hdr.replace('%P',i+1)}${pdfDealHTML(d,i)}${sign}</div>`).join('');
