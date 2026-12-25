@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>פריסת שבח v1.15</title>
+<title>פריסת שבח v1.16</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 :root{--bg:#f4f2ee;--surface:#fff;--border:#ddd9d2;--border2:#c8c3ba;--accent:#2c5f8a;--alight:#e8f0f8;--green:#5a8c3e;--glight:#edf5e8;--red:#c0392b;--rlight:#fdecea;--orange:#e67e22;--olight:#fef5ec;--text:#1a1a1a;--t2:#666;--t3:#999;--r:6px;--sh:0 1px 4px rgba(0,0,0,.08);}
@@ -80,6 +80,12 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);paddi
 .sep-row td{padding:2px 0!important;border-bottom:1px dashed var(--border2)!important;}
 .meta-row{font-size:12px;color:var(--t2);padding:0 0 8px;border-bottom:1px dashed var(--border2);margin-bottom:8px;display:flex;gap:20px;flex-wrap:wrap;}
 .meta-row .mv{font-weight:700;color:var(--text);}
+.ttbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px;}
+.ttbl th{font-size:10px;font-weight:700;color:var(--t3);text-align:right;padding:2px 8px 6px;border-bottom:2px solid var(--border2);}
+.ttbl td{padding:4px 8px;border-bottom:1px solid #f0ede8;}
+.ttbl td.n{font-family:'IBM Plex Mono',monospace;direction:ltr;text-align:left;}
+.ttbl tr.tot td{font-weight:700;background:var(--glight);}
+.warnnote{background:var(--olight)!important;color:#8a4b0f!important;}
 .note{font-size:11px;color:var(--t2);background:var(--glight);border-radius:3px;padding:4px 8px;margin-top:6px;}
 .pdfbtn{float:left;margin-top:-6px;background:var(--green);border:none;color:#fff;border-radius:var(--r);padding:5px 16px;font-family:'Heebo',sans-serif;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;cursor:pointer;white-space:nowrap;}
 .pdfbtn:hover{opacity:.88;}
@@ -130,7 +136,7 @@ body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);paddi
 </style>
 </head>
 <body>
-<div class="hdr"><h1>פריסת שבח</h1><span class="ver">v1.15</span></div>
+<div class="hdr"><h1>פריסת שבח</h1><span class="ver">v1.16</span></div>
 <div class="wrap">
   <div>
     <div class="bar"><span class="bt">עסקאות</span><button class="addbtn" onclick="addDeal()">+ הוסף עסקה</button></div>
@@ -208,6 +214,46 @@ function calcCredit60(base,mrY,r20Y,r25Y,shbY,masgil,yr,out){
   if(out){const rec=[];creditForOrder(ord(bestP),rec);out.parts=rec;}
   return best;
 }
+
+// ===== חישוב מס השבח =====
+// מס על חלק השבח בשנה, לפני זיכויים: ראלי עד תחילה – מס שולי לפי המדרגות, לפחות 31%; ראלי עד שינוי – 20%; ראלי לאחר שינוי – 25%.
+function taxShare(yr,base,mrY,r20Y,r25Y){
+  let t=0;
+  const tb=BR_P[yr]||BR_P[Math.max(...Object.keys(BR_P).map(Number))];
+  if(mrY>0){let prev=0;for(const [upr,br] of tb){const s=Math.max(prev,base),e=Math.min(upr,base+mrY);if(e>s)t+=(e-s)*Math.max(br,.31);prev=upr;if(prev>=base+mrY)break;}}
+  return t+r20Y*.20+r25Y*.25;
+}
+// מס לכל העסקה + החזר עקב מס שבח (מס ששולם פחות המס לפי החישוב)
+function dealTax(d){
+  const rows=[];let total=0;
+  if(d.is25){
+    const t=Math.round(d.shb*.25);rows.push({lbl:'שבח מקרקעין × 25%',share:d.shb,gross:t,cr:0,tax:t});total+=t;
+  }else if(d.hasPr){
+    const n=d.pnum,mrY=d.mr/n,r20Y=d.r20/n,r25Y=d.r25/n,share=(d.mr+d.r20+d.r25)/n;
+    for(const y of d.years){
+      const g=Math.round(taxShare(y.y,y.baseInc,mrY,r20Y,r25Y));const t=Math.max(0,g-Math.round(y.f98));
+      rows.push({lbl:`שנת ${y.y}${y.over60?' (מעל 60)':''}`,share,gross:g,cr:Math.round(y.f98),tax:t});total+=t;
+    }
+    const g=Math.round(taxShare(d.sy,0,mrY,r20Y,r25Y));
+    rows.push({lbl:`שנת המכירה ${d.sy}`,share,gross:g,cr:0,tax:g,sale:true});total+=g;
+  }else{
+    const g=Math.round(taxShare(d.sy||2025,0,d.mr,d.r20,d.r25));
+    rows.push({lbl:'רווח ריאלי (בלי פריסה)',share:d.mr+d.r20+d.r25,gross:g,cr:0,tax:g});total+=g;
+  }
+  if(!d.is25&&d.inf>0){const t=Math.round(d.inf*.10);rows.push({lbl:'אינפלציוני חייב × 10%',share:d.inf,gross:t,cr:0,tax:t});total+=t;}
+  return {rows,total,paid:d.masnet,refund:d.masnet-total};
+}
+function taxHTML(x){
+  let r='';
+  for(const w of x.rows) r+=`<tr><td>${w.lbl}</td><td class="n">${f(w.share)}</td><td class="n">${f(w.gross)}</td><td class="n">${w.cr?f(w.cr):'—'}</td><td class="n"><b>${f(w.tax)}</b></td></tr>`;
+  r+=`<tr class="tot"><td colspan="4">סה"כ מס לפי החישוב</td><td class="n">${f(x.total)}</td></tr>`;
+  r+=`<tr><td colspan="4">מס ששולם בפועל (מס נטו, 041)</td><td class="n">${f(x.paid)}</td></tr>`;
+  const lbl=x.refund>=0?'החזר עקב מס שבח':'חוב עקב מס שבח';
+  r+=`<tr class="tot"><td colspan="4">${lbl}</td><td class="n">${f(Math.abs(x.refund))}</td></tr>`;
+  return `<table class="ttbl"><thead><tr><th>שנה / רכיב</th><th>חלק השבח</th><th>מס לפני זיכוי</th><th>זיכוי פריסה (98)</th><th>מס</th></tr></thead><tbody>${r}</tbody></table>`
+   +`<div class="note warnnote">זה ההחזר עקב מס השבח בלבד. ההחזר בפועל בשומה יכול להיות שונה בגלל הכנסות אחרות שאינן קשורות לעסקה.${x.paid?'':' לא הוזן "מס נטו" – לחישוב ההחזר יש להזין את המס ששולם בפועל.'}</div>`
+   +`<div class="note">שנת המכירה – לפי השיעורים המוגבלים (ראלי עד תחילה לפחות 31%), בלי הכנסות אחרות של אותה שנה.</div>`;
+}
 function yearFromDate(s){const d=s.replace(/\D/g,'');return d.length>=8?parseInt(d.slice(4,8)):null;}
 function dateCode(s){const d=s.replace(/\D/g,'');return d.length>=8?d.slice(0,2)+d.slice(2,4)+d.slice(4,8):d;}
 function f(n){return Math.round(Number(n)||0).toLocaleString('he-IL');}
@@ -265,7 +311,7 @@ function dealHTML(id, pre={}){
       <div class="fld w130 mn" id="r25wrap-${id}"><label>ראלי לאחר שינוי <span style="font-weight:400;color:var(--t3)">(25%)</span></label><input type="number" id="r25-${id}" value="${pre.r25||''}" placeholder="0" oninput="warnCheck(${id})"></div>
       <div class="fld w150 mn" id="shbwrap-${id}" style="display:none"><label>שבח מקרקעין</label><input type="number" id="shb-${id}" value="${pre.shb||''}" placeholder="0" oninput="warnCheck(${id})"></div>
       <div class="fld w130 mn" id="infwrap-${id}"><label>אינפלציוני חייב <span style="font-weight:400;color:var(--t3)">(10%)</span></label><input type="number" id="inf-${id}" value="${pre.inf||''}" placeholder="0"></div>
-      <div class="fld w110 mn"><label>מס נטו</label><input type="number" id="masnet-${id}" value="${pre.masnet||''}" placeholder="0"></div>
+      <div class="fld w110 mn"><label>מס ששולם בפועל (מס נטו)</label><input type="number" id="masnet-${id}" value="${pre.masnet||''}" placeholder="0"></div>
     </div>
     <div id="warn-${id}"></div>
     <div class="pb" id="pb-${id}">
@@ -385,7 +431,7 @@ function calculate(noScroll){
   }
 
   const rc=el('res-con');rc.innerHTML='';
-  let totN=0,nR=0,nZ=0,totalMasnet=0;
+  let totN=0,nR=0,nZ=0,totalMasnet=0,totRefund=0;
   const cards=[];
 
   for(const id of active){
@@ -430,13 +476,14 @@ function calculate(noScroll){
     }
 
     const meta=`<div class="meta-row"><div>סוג עסקה: <span class="mv">50</span></div><div>פריסה: <span class="mv">${hasPr?1:0}</span></div><div>שייכות: <span class="mv">${owCode}</span></div></div>`;
-    cards.push({owLbl,hasPr,pnum:hasPr?el(`pn-${id}`)?.value:'',mainRows,prisaRows,meta,notes});
+    const tx=dealTax(collectDeal(id));totRefund+=tx.refund;
+    cards.push({owLbl,hasPr,pnum:hasPr?el(`pn-${id}`)?.value:'',mainRows,prisaRows,meta,notes,tx});
   }
 
   let nNum=1;
   for(const c of cards){
     const div=document.createElement('div');div.className='rdc';
-    div.innerHTML=`<div class="rdh">נספח ${nNum++} · ${c.owLbl}${c.hasPr?` · פריסה ${c.pnum} שנים`:''}</div><div class="os"><div class="ost">IHON</div>${c.meta}${mkTbl(c.mainRows+c.prisaRows,true)}${c.notes}</div>`;
+    div.innerHTML=`<div class="rdh">נספח ${nNum++} · ${c.owLbl}${c.hasPr?` · פריסה ${c.pnum} שנים`:''}</div><div class="os"><div class="ost">IHON</div>${c.meta}${mkTbl(c.mainRows+c.prisaRows,true)}${c.notes}</div><div class="os"><div class="ost">חישוב מס השבח</div>${taxHTML(c.tx)}</div>`;
     rc.appendChild(div);
   }
 
@@ -445,6 +492,7 @@ function calculate(noScroll){
   const isumDiv=document.createElement('div');isumDiv.className='rdc';
   isumDiv.innerHTML=`<div class="rdh">ISUM — כל העסקאות</div><div class="os"><div class="ost">ISUM</div>${mkTbl(isum,false)}</div>`;
   rc.appendChild(isumDiv);
+  if(cards.length>1){const sm=document.createElement('div');sm.className='rdc';sm.innerHTML=`<div class="rdh">סה"כ ${totRefund>=0?'החזר':'חוב'} עקב מס שבח – כל העסקאות</div><div class="os"><b style="font-family:'IBM Plex Mono',monospace;font-size:16px">${f(Math.abs(totRefund))} ₪</b><div class="note warnnote">ההחזר בפועל בשומה יכול להיות שונה בגלל הכנסות אחרות שאינן קשורות לעסקה.</div></div>`;rc.appendChild(sm);}
 
   el('res').classList.add('show');
   if(noScroll!==true) el('res').scrollIntoView({behavior:'smooth',block:'start'});
@@ -501,6 +549,7 @@ function pdfDealHTML(d,i){
   let h=`<div class="p-deal"><div class="p-dh">עסקה ${i+1} · ${d.owLbl}${d.hasPr?` · פריסה ${d.pnum} שנים`:''}</div>
     <div class="p-sec"><div class="p-st">פרטי העסקה</div>${details}<div class="p-gap"></div><div class="p-st">רווח ומס</div>${gains}</div>`;
   if(d.hasPr&&d.years.length) h+=`<div class="p-sec"><div class="p-st">חישוב נקודות זיכוי לפריסה וזיכוי גיל 60</div>${creditHTML(d)}</div>`;
+  h+=`<div class="p-sec"><div class="p-st">חישוב מס השבח והחזר</div>${taxHTML(dealTax(d))}</div>`;
   return h+`</div>`;
 }
 function creditHTML(d){
@@ -536,7 +585,7 @@ function printPDF(){
   const now=new Date();
   const ds=now.toLocaleDateString('he-IL')+' '+now.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
   // כל עסקה בעמוד משלה: כותרת, העסקה ושורות חתימה
-  const hdr=`<div class="p-hdr"><h1>פריסת שבח — דוח בקרה</h1><span class="p-dt">הופק: ${ds} · v1.15${deals.length>1?' · עמוד %P מתוך '+deals.length:''}</span></div>`;
+  const hdr=`<div class="p-hdr"><h1>פריסת שבח — דוח בקרה</h1><span class="p-dt">הופק: ${ds} · v1.16${deals.length>1?' · עמוד %P מתוך '+deals.length:''}</span></div>`;
   const sign=`<div class="p-sign"><div>מספר תיק:<span></span></div><div>שודר על-ידי:<span></span></div><div>תאריך:<span></span></div></div>`;
   const pa=el('print-area');
   pa.innerHTML=deals.map((d,i)=>`<div class="p-page">${hdr.replace('%P',i+1)}${pdfDealHTML(d,i)}${sign}</div>`).join('');
